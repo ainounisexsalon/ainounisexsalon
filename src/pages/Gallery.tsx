@@ -16,9 +16,11 @@ import galleryCustomer5 from "@/assets/gallery-customer5.jpg";
 import gallerySalonExterior from "@/assets/gallery-salon-exterior.jpg";
 import gallerySalonWash from "@/assets/gallery-salon-wash.jpg";
 import gallerySalonChairs from "@/assets/gallery-salon-chairs.jpg";
+import gallerySkincare1 from "@/assets/gallery-skincare1.jpg";
+import gallerySkincare2 from "@/assets/gallery-skincare2.jpg";
 import { X, Instagram } from "lucide-react";
 
-const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Salon"];
+const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Skin Care", "Salon"];
 
 const images = [
   { src: galleryCustomer1, category: "Customer", alt: "Party Makeup Look" },
@@ -36,6 +38,8 @@ const images = [
   { src: serviceGroom, category: "Hair", alt: "Groom Styling" },
   { src: heroBanner, category: "Makeup", alt: "Glamour Makeup" },
   { src: academy, category: "Salon", alt: "Academy" },
+  { src: gallerySkincare1, category: "Skin Care", alt: "Facial Treatment" },
+  { src: gallerySkincare2, category: "Skin Care", alt: "Derma Treatment" },
 ];
 
 const instagramAccounts = [
