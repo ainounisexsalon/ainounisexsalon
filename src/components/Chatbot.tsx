@@ -39,7 +39,7 @@ interface SpeechRecognitionEvent {
   resultIndex: number;
 }
 
-const getSpeechRecognition = (): (new () => SpeechRecognition) | null => {
+const getSpeechRecognition = (): (new () => any) | null => {
   const w = window as any;
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 };
