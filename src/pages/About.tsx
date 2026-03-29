@@ -27,7 +27,7 @@ const About = () => {
               </h1>
               <h2 className="text-2xl font-display text-foreground mb-2">Ishu Chaurasiya</h2>
               <p className="text-primary text-sm font-medium mb-6">
-                पूर्व विधानसभा प्रत्याशी, फरेंदा (महाराजगंज) | Founder, AINÓ Salon & Academy
+                Founder, AINÓ Salon & Academy
               </p>
               <div className="space-y-4 text-muted-foreground text-sm leading-relaxed">
                 <p>
