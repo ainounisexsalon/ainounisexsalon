@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
-import { Instagram, Award, Users, Heart, Sparkles } from "lucide-react";
+import { Award, Users, Heart, Sparkles } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
-import founderImg from "@/assets/founder.jpg";
 
 const timeline = [
   { year: "Foundation", desc: "Started with a passion for beauty and empowering youth through skill development" },
