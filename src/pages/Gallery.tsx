@@ -38,6 +38,8 @@ const images = [
   { src: serviceGroom, category: "Hair", alt: "Groom Styling" },
   { src: heroBanner, category: "Makeup", alt: "Glamour Makeup" },
   { src: academy, category: "Salon", alt: "Academy" },
+  { src: gallerySkincare1, category: "Skin Care", alt: "Facial Treatment" },
+  { src: gallerySkincare2, category: "Skin Care", alt: "Derma Treatment" },
 ];
 
 const instagramAccounts = [
