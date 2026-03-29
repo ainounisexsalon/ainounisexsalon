@@ -1,6 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { MessageCircle, X, Send, Bot, User } from "lucide-react";
+import { MessageCircle, X, Send, Bot, User, Mic, MicOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 type Step = "welcome" | "name" | "service" | "location" | "time" | "confirm";
@@ -33,6 +33,17 @@ const WHATSAPP_NUMBERS: Record<string, string> = {
   Gorakhpur: "918173874417",
 };
 
+// Web Speech API types
+interface SpeechRecognitionEvent {
+  results: SpeechRecognitionResultList;
+  resultIndex: number;
+}
+
+const getSpeechRecognition = (): (new () => SpeechRecognition) | null => {
+  const w = window as any;
+  return w.SpeechRecognition || w.webkitSpeechRecognition || null;
+};
+
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("welcome");
@@ -42,13 +53,49 @@ const Chatbot = () => {
   const [location, setLocation] = useState("");
   const [time, setTime] = useState("");
   const [inputValue, setInputValue] = useState("");
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
+
+  useEffect(() => {
+    setSpeechSupported(!!getSpeechRecognition());
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const toggleVoiceInput = useCallback(() => {
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const SpeechRecognitionClass = getSpeechRecognition();
+    if (!SpeechRecognitionClass) return;
+
+    const recognition = new SpeechRecognitionClass();
+    recognition.lang = "hi-IN"; // Hindi primary, also recognizes English
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      setInputValue((prev) => (prev ? prev + " " + transcript : transcript));
+      setIsListening(false);
+    };
+
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
+
+    recognitionRef.current = recognition;
+    recognition.start();
+    setIsListening(true);
+  }, [isListening]);
 
   const addBotMessage = (text: string, options?: string[]) => {
     setMessages((prev) => [...prev, { from: "bot", text, options }]);
@@ -62,7 +109,7 @@ const Chatbot = () => {
     setOpen(true);
     if (messages.length === 0) {
       setTimeout(() => {
-        addBotMessage("Welcome to AINÓ Salon! 💫\nI'm here to help you. What's your name?");
+        addBotMessage("Welcome to AINÓ Salon! 💫\nI'm here to help you. What's your name?\n\nआप अपना नाम बताइए 🎤");
         setStep("name");
       }, 400);
     }
@@ -115,7 +162,6 @@ const Chatbot = () => {
           `Great! Here's your summary:\n\n👤 Name: ${name}\n💅 Service: ${svc}\n📍 Location: ${loc}\n🕐 Time: ${option}\n\nI'll redirect you to WhatsApp to confirm your booking!`
         );
         setStep("confirm");
-        // Redirect after a short delay
         setTimeout(() => {
           const number = WHATSAPP_NUMBERS[loc];
           const message = encodeURIComponent(
@@ -137,7 +183,7 @@ const Chatbot = () => {
             animate={{ scale: 1 }}
             exit={{ scale: 0 }}
             onClick={handleOpen}
-            className="fixed bottom-24 right-6 z-50 w-14 h-14 rounded-full bg-gradient-gold text-background flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
+            className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-gold text-background flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
             aria-label="Open chatbot"
           >
             <MessageCircle size={24} />
@@ -160,7 +206,7 @@ const Chatbot = () => {
                 <Bot size={20} className="text-background" />
                 <div>
                   <h3 className="font-display font-bold text-background text-sm">AINÓ Assistant</h3>
-                  <p className="text-background/70 text-xs">We typically reply instantly</p>
+                  <p className="text-background/70 text-xs">Voice & Text • English & Hindi</p>
                 </div>
               </div>
               <button onClick={() => setOpen(false)} className="text-background/80 hover:text-background transition-colors">
@@ -233,11 +279,25 @@ const Chatbot = () => {
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Type your name..."
+                    placeholder="Type or speak your name..."
                     className="flex-1 bg-secondary/50 border border-border rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
                     autoFocus
                   />
-                  <Button type="submit" size="icon" className="rounded-full bg-gradient-gold text-background h-9 w-9">
+                  {speechSupported && (
+                    <Button
+                      type="button"
+                      size="icon"
+                      onClick={toggleVoiceInput}
+                      className={`rounded-full h-9 w-9 shrink-0 ${
+                        isListening
+                          ? "bg-destructive text-destructive-foreground animate-pulse"
+                          : "bg-secondary text-foreground hover:bg-secondary/80"
+                      }`}
+                    >
+                      {isListening ? <MicOff size={16} /> : <Mic size={16} />}
+                    </Button>
+                  )}
+                  <Button type="submit" size="icon" className="rounded-full bg-gradient-gold text-background h-9 w-9 shrink-0">
                     <Send size={16} />
                   </Button>
                 </form>
