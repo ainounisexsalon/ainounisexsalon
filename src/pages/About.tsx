@@ -46,15 +46,6 @@ const About = () => {
                   to clients, and building India's most trusted salon and academy chain.
                 </p>
               </div>
-              <a
-                href="https://www.instagram.com/ishusai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 mt-6 text-primary hover:text-gold-light transition-colors font-medium"
-              >
-                <Instagram size={18} />
-                @ishusai
-              </a>
             </motion.div>
 
             <motion.div
