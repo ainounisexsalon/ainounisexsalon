@@ -28,6 +28,91 @@ export const serviceCategories: ServiceCategory[] = [
     label: "Hair Services",
     subCategories: [
       {
+        title: "Hair Cut",
+        description: "Every haircut is more than a style, it's a transformation. Expert cuts with consultation, care, and a flawless finish.",
+        items: [
+          { name: "Child (Under 12 years)", tier: "essential", price: 300 },
+          { name: "Fringe", tier: "essential", price: 300 },
+          { name: "Stylist", tier: "essential", price: 600 },
+          { name: "Senior Stylist", tier: "curated", price: 880 },
+        ],
+      },
+      {
+        title: "Hairstyling",
+        description: "A new hairstyle can transform your entire vibe. Skilled experts and premium products for confidence and style.",
+        items: [
+          {
+            name: "Blow-Dry",
+            description: "Gentle wash and nourishing treatment followed by expert blow-drying for a flawless, polished finish.",
+            tier: "essential",
+            variants: [
+              { label: "Up to Shoulder", price: 300 },
+              { label: "Up to Mid-Back", price: 300 },
+              { label: "Waist & Below", price: 600 },
+            ],
+          },
+          {
+            name: "Wash and Plain Dry",
+            description: "Personalized consultation, wash and condition, then expertly blow-dry and style for a sleek finish.",
+            tier: "essential",
+            variants: [
+              { label: "Up to Shoulder", price: 380 },
+              { label: "Up to Mid-Back", price: 480 },
+              { label: "Waist & Below", price: 530 },
+            ],
+          },
+          {
+            name: "Wash & Blow Dry",
+            description: "Wash and condition your hair, then expertly blow-dry and style using high-quality brushes and products.",
+            tier: "essential",
+            variants: [
+              { label: "Up to Shoulder", price: 500 },
+              { label: "Up to Mid-Back", price: 700 },
+              { label: "Waist & Below", price: 900 },
+            ],
+          },
+          {
+            name: "Crimping / Ironing",
+            description: "Get a sleek, straight look with ironing or create texture with crimping — all done by experts at AINÓ.",
+            tier: "luxury",
+            variants: [
+              { label: "Up to Shoulder", price: 900 },
+              { label: "Up to Mid-Back", price: 1300 },
+              { label: "Waist & Below", price: 1500 },
+            ],
+          },
+          {
+            name: "Tongs & Roller",
+            description: "Set voluminous curls or long-lasting beach waves with Tongs and Roller.",
+            tier: "luxury",
+            variants: [
+              { label: "Up to Shoulder", price: 1400 },
+              { label: "Waist & Below", price: 1850 },
+            ],
+          },
+          {
+            name: "Moroccan Glaze",
+            description: "Luxurious hairstyling using the Moroccanoil range. Nourishing shampoo and conditioner, then styled into a sleek, ironed look. Enriched with argan oil, omega-3 fatty acids, and vitamins.",
+            tier: "curated",
+            variants: [
+              { label: "Up to Shoulder", price: 1600 },
+              { label: "Up to Mid-Back", price: 1900 },
+              { label: "Waist & Below", price: 2100 },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Up Style",
+        description: "Up your glam quotient with stylish updos by our trained experts.",
+        items: [
+          { name: "Braids", tier: "essential", price: 700 },
+          { name: "Formal / Informal", tier: "curated", price: 1500 },
+          { name: "Party", tier: "curated", price: 2650 },
+          { name: "Elegant", tier: "luxury", price: 4400 },
+        ],
+      },
+      {
         title: "Hair Spa & Treatment",
         description: "Scalp & hair concerns solution",
         items: [
@@ -78,11 +163,7 @@ export const serviceCategories: ServiceCategory[] = [
       {
         title: "Hair Coloring",
         items: [
-          {
-            name: "Roorpt Touch-up (up to 2 inches)",
-            tier: "essential",
-            price: 1400,
-          },
+          { name: "Roorpt Touch-up (up to 2 inches)", tier: "essential", price: 1400 },
           {
             name: "Global Hair Coloring",
             description: "Permanent oxidizing colors with advanced formulas for radiant finish.",
@@ -93,11 +174,7 @@ export const serviceCategories: ServiceCategory[] = [
               { label: "Waist & Below", price: 6800 },
             ],
           },
-          {
-            name: "Natural Root Touch-up (up to 2 inches)",
-            tier: "curated",
-            price: 1700,
-          },
+          { name: "Natural Root Touch-up (up to 2 inches)", tier: "curated", price: 1700 },
           {
             name: "Natural Global Hair Coloring",
             description: "Plant-based oils, seals cuticle for intense color. 100% grey coverage, no silicones or parabens.",
@@ -214,6 +291,105 @@ export const serviceCategories: ServiceCategory[] = [
     tag: "Skin",
     label: "Skin Services",
     subCategories: [
+      {
+        title: "Waxing - Regular",
+        description: "Safe, gentle, and effective waxing services for smooth, flawless skin.",
+        items: [
+          { name: "Underarms", tier: "essential", price: 120 },
+          { name: "Face", tier: "essential", price: 350 },
+          { name: "Midriff", tier: "essential", price: 450 },
+          { name: "Bikini Line", tier: "essential", price: 490 },
+          { name: "Full Back/Front", tier: "essential", price: 450 },
+          { name: "Half Legs", tier: "essential", price: 400 },
+          { name: "Full Legs", tier: "essential", price: 550 },
+          { name: "Half Arms", tier: "essential", price: 300 },
+          { name: "Full Arms", tier: "essential", price: 380 },
+          { name: "Body", tier: "essential", price: 1900 },
+        ],
+      },
+      {
+        title: "Waxing - Flavoured",
+        description: "Flavored waxes packed with unique benefits to soothe, soften, and nourish your skin.",
+        items: [
+          { name: "Blouse Line", tier: "curated", price: 500 },
+          { name: "Midriff", tier: "curated", price: 530 },
+          { name: "Buttocks", tier: "curated", price: 600 },
+          { name: "Full Back/Front", tier: "curated", price: 600 },
+          { name: "Half Legs", tier: "curated", price: 550 },
+          { name: "Full Legs", tier: "curated", price: 690 },
+          { name: "Half Arms", tier: "curated", price: 360 },
+          { name: "Full Arms", tier: "curated", price: 500 },
+          { name: "Body", tier: "curated", price: 2300 },
+        ],
+      },
+      {
+        title: "Waxing - Peel Off",
+        description: "Hygienic Peel-Off Waxing with avocado butter and natural honey beeswax. Nourishes, soothes, and protects delicate skin.",
+        items: [
+          { name: "Upper/Lower Lip", tier: "luxury", price: 130 },
+          { name: "Chin", tier: "luxury", price: 110 },
+          { name: "Forehead", tier: "luxury", price: 200 },
+          { name: "Jawline", tier: "luxury", price: 200 },
+          { name: "Sidelocks", tier: "luxury", price: 230 },
+          { name: "Neck", tier: "luxury", price: 230 },
+          { name: "Underarms", tier: "luxury", price: 270 },
+          { name: "Face", tier: "luxury", price: 590 },
+          { name: "Bikini Line", tier: "luxury", price: 800 },
+          { name: "Buttock Crack", tier: "luxury", price: 800 },
+          { name: "Brazilian", tier: "luxury", price: 2100 },
+        ],
+      },
+      {
+        title: "Threading",
+        items: [
+          { name: "Eyebrows", tier: "essential", price: 65 },
+          { name: "Upper Lip", tier: "essential", price: 65 },
+          { name: "Lower Lip", tier: "essential", price: 55 },
+          { name: "Chin", tier: "essential", price: 55 },
+          { name: "Side", tier: "essential", price: 90 },
+          { name: "Forehead", tier: "essential", price: 75 },
+          { name: "Jawline", tier: "essential", price: 100 },
+          { name: "Neck", tier: "essential", price: 100 },
+          { name: "Face", tier: "essential", price: 380 },
+        ],
+      },
+      {
+        title: "Bleach",
+        description: "Reduce the appearance of body hair with our wide range of bleaching services.",
+        items: [
+          { name: "Upper Lip", tier: "essential", price: 175 },
+          { name: "Underarms", tier: "essential", price: 350 },
+          { name: "Feet", tier: "essential", price: 300 },
+          { name: "Face & Neck", tier: "essential", price: 700 },
+          { name: "Midriff", tier: "essential", price: 750 },
+          { name: "Half Back/Front", tier: "essential", price: 750 },
+          { name: "Full Back/Front", tier: "essential", price: 950 },
+          { name: "Face, Neck & Blouse Line", tier: "essential", price: 750 },
+          { name: "Half Legs", tier: "essential", price: 850 },
+          { name: "Full Legs", tier: "essential", price: 850 },
+          { name: "Half Arms", tier: "essential", price: 900 },
+          { name: "Full Arms", tier: "essential", price: 1500 },
+          { name: "Body", tier: "essential", price: 3900 },
+        ],
+      },
+      {
+        title: "Detan",
+        description: "Get rid of that holiday tan with services enriched with milk extracts and kojic acid.",
+        items: [
+          { name: "Underarms", tier: "essential", price: 350 },
+          { name: "Feet", tier: "essential", price: 360 },
+          { name: "Face & Neck", tier: "essential", price: 790 },
+          { name: "Midriff", tier: "essential", price: 790 },
+          { name: "Half Back/Front", tier: "essential", price: 770 },
+          { name: "Full Back/Front", tier: "essential", price: 970 },
+          { name: "Face, Neck & Blouse Line", tier: "essential", price: 800 },
+          { name: "Half Arms", tier: "essential", price: 700 },
+          { name: "Full Legs", tier: "essential", price: 900 },
+          { name: "Half Arms (Detan)", tier: "essential", price: 1000 },
+          { name: "Full Arms (Detan)", tier: "essential", price: 1500 },
+          { name: "Body (Detan)", tier: "essential", price: 3900 },
+        ],
+      },
       {
         title: "Clean-Up",
         description: "Commit to healthy skin with regular clean-ups based on your skin type and concerns.",
@@ -377,6 +553,60 @@ export const serviceCategories: ServiceCategory[] = [
           { name: "High Definition Airbrush", tier: "luxury", price: 21500 },
           { name: "AINÓ Premium Make-up", tier: "luxury", price: 28000 },
           { name: "AINÓ Designer Make-up", tier: "luxury", price: 36000 },
+        ],
+      },
+      {
+        title: "Everyday Makeup",
+        items: [
+          { name: "Classy Corporate AINÓ Grooming Makeup", description: "Make the right impression with makeup perfect for an important day at work. Subtle and effortless corporate look. Lakme Absolute Makeup.", tier: "essential", price: 1800 },
+        ],
+      },
+      {
+        title: "Eye Zone",
+        description: "Your eyes are your best feature — these looks keep your eye makeup game strong.",
+        items: [
+          {
+            name: "Fab Lash - Single Lashes",
+            description: "Add drama to your outfit with artful application of false lashes complemented with eyebrow grooming.",
+            tier: "curated",
+            variants: [
+              { label: "Artist", price: 1500 },
+              { label: "Senior Artist / Bridal Expert", price: 1500 },
+            ],
+          },
+          {
+            name: "Fab Lash - Full Lashes",
+            tier: "curated",
+            variants: [
+              { label: "Artist", price: 2000 },
+              { label: "Senior Artist / Bridal Expert", price: 2000 },
+            ],
+          },
+          {
+            name: "Mesmeri-Eyes",
+            description: "Highlight your best feature to ensure your eyes do all the talking.",
+            tier: "curated",
+            variants: [
+              { label: "Artist", price: 1500 },
+              { label: "Senior Artist / Bridal Expert", price: 2000 },
+            ],
+          },
+        ],
+      },
+      {
+        title: "Complete Your Looks - Hair Do's",
+        items: [
+          { name: "Elegant", tier: "luxury", price: 4400 },
+          { name: "Party", tier: "curated", price: 2650 },
+          { name: "Formal / Informal", tier: "curated", price: 1500 },
+          { name: "Braids", tier: "essential", price: 700 },
+        ],
+      },
+      {
+        title: "Complete Your Looks - Saree Drape",
+        items: [
+          { name: "Classic Saree Drape", tier: "essential", price: 450 },
+          { name: "Specialize Saree Drape", tier: "curated", price: 850 },
         ],
       },
       {
