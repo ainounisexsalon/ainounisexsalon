@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import SectionHeading from "@/components/SectionHeading";
 import serviceBridal from "@/assets/service-bridal.jpg";
@@ -8,19 +8,47 @@ import galleryInterior from "@/assets/gallery-interior.jpg";
 import serviceGroom from "@/assets/service-groom.jpg";
 import heroBanner from "@/assets/hero-banner.jpg";
 import academy from "@/assets/academy.jpg";
-import { X } from "lucide-react";
+import galleryCustomer1 from "@/assets/gallery-customer1.jpg";
+import galleryCustomer2 from "@/assets/gallery-customer2.jpg";
+import galleryCustomer3 from "@/assets/gallery-customer3.jpg";
+import galleryCustomer4 from "@/assets/gallery-customer4.jpg";
+import galleryCustomer5 from "@/assets/gallery-customer5.jpg";
+import gallerySalonExterior from "@/assets/gallery-salon-exterior.jpg";
+import gallerySalonWash from "@/assets/gallery-salon-wash.jpg";
+import gallerySalonChairs from "@/assets/gallery-salon-chairs.jpg";
+import { X, Instagram } from "lucide-react";
 
-const categories = ["All", "Bridal", "Hair", "Makeup", "Salon Interior"];
+const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Salon"];
 
 const images = [
+  { src: galleryCustomer1, category: "Customer", alt: "Party Makeup Look" },
+  { src: galleryCustomer2, category: "Customer", alt: "Haldi Ceremony Look" },
+  { src: galleryCustomer3, category: "Bridal", alt: "Bridal Makeup" },
+  { src: galleryCustomer4, category: "Hair", alt: "Updo Hairstyle with Pearls" },
+  { src: galleryCustomer5, category: "Customer", alt: "Evening Gown Styling" },
+  { src: gallerySalonExterior, category: "Salon", alt: "AINÓ Salon Exterior" },
+  { src: gallerySalonWash, category: "Salon", alt: "Wash Station" },
+  { src: gallerySalonChairs, category: "Salon", alt: "Styling Stations" },
   { src: serviceBridal, category: "Bridal", alt: "Bridal Makeup" },
   { src: serviceHair, category: "Hair", alt: "Hair Styling" },
   { src: galleryMakeup, category: "Makeup", alt: "Professional Makeup" },
-  { src: galleryInterior, category: "Salon Interior", alt: "Salon Interior" },
+  { src: galleryInterior, category: "Salon", alt: "Salon Interior" },
   { src: serviceGroom, category: "Hair", alt: "Groom Styling" },
   { src: heroBanner, category: "Makeup", alt: "Glamour Makeup" },
-  { src: academy, category: "Salon Interior", alt: "Academy" },
-  { src: serviceBridal, category: "Bridal", alt: "Bridal Look" },
+  { src: academy, category: "Salon", alt: "Academy" },
+];
+
+const instagramAccounts = [
+  {
+    handle: "@ainounisexsalon",
+    url: "https://www.instagram.com/ainounisexsalon",
+    branch: "Basti",
+  },
+  {
+    handle: "@ainosalon06",
+    url: "https://www.instagram.com/ainosalon06",
+    branch: "Gorakhpur",
+  },
 ];
 
 const Gallery = () => {
@@ -28,6 +56,24 @@ const Gallery = () => {
   const [lightbox, setLightbox] = useState<string | null>(null);
 
   const filtered = active === "All" ? images : images.filter((img) => img.category === active);
+
+  // Load Instagram embed script
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "https://www.instagram.com/embed.js";
+    script.async = true;
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  // Re-process embeds when component mounts
+  useEffect(() => {
+    if ((window as any).instgrm) {
+      (window as any).instgrm.Embeds.process();
+    }
+  }, []);
 
   return (
     <div className="min-h-screen pt-20">
@@ -72,15 +118,74 @@ const Gallery = () => {
                     loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-colors flex items-center justify-center">
+                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-colors flex flex-col items-center justify-center gap-1">
                     <span className="text-foreground font-medium text-sm opacity-0 group-hover:opacity-100 transition-opacity">
                       View
+                    </span>
+                    <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                      {img.category}
                     </span>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Instagram Feeds */}
+      <section className="section-padding bg-secondary">
+        <div className="container mx-auto">
+          <SectionHeading
+            title="Follow Us on Instagram"
+            subtitle="See our latest transformations and updates from both branches"
+          />
+          <div className="grid md:grid-cols-2 gap-8">
+            {instagramAccounts.map((account) => (
+              <div key={account.handle} className="space-y-4">
+                <div className="flex items-center justify-center gap-2">
+                  <Instagram className="text-primary" size={20} />
+                  <a
+                    href={account.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-lg font-semibold text-foreground hover:text-primary transition-colors"
+                  >
+                    {account.handle}
+                  </a>
+                  <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                    {account.branch}
+                  </span>
+                </div>
+                <div className="rounded-xl overflow-hidden border border-border bg-card">
+                  <blockquote
+                    className="instagram-media"
+                    data-instgrm-permalink={`${account.url}/`}
+                    data-instgrm-version="14"
+                    style={{
+                      background: "transparent",
+                      border: 0,
+                      margin: "0 auto",
+                      maxWidth: "540px",
+                      minWidth: "326px",
+                      width: "100%",
+                    }}
+                  />
+                </div>
+                <div className="text-center">
+                  <a
+                    href={account.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-gold text-primary-foreground text-sm font-semibold rounded-full hover:opacity-90 transition-opacity"
+                  >
+                    <Instagram size={16} />
+                    Follow {account.branch} Branch
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
