@@ -52,17 +52,12 @@ const About = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
+              className="glass-card rounded-2xl p-8 gold-border border"
             >
-              <div className="rounded-2xl overflow-hidden gold-border border gold-glow">
-                <img src={founderImg} alt="Ishu Chaurasiya - Founder of AINÓ" className="w-full aspect-square object-cover" />
-              </div>
-              <div className="absolute -bottom-6 -left-6 glass-card rounded-xl p-4 gold-border border">
-                <p className="text-primary font-display italic text-sm">
-                  "Empowering youth through beauty skills is not just a business — it's a mission."
-                </p>
-                <p className="text-xs text-muted-foreground mt-2">— Ishu Chaurasiya</p>
-              </div>
+              <p className="text-primary font-display italic text-lg mb-4">
+                "Empowering youth through beauty skills is not just a business — it's a mission."
+              </p>
+              <p className="text-sm text-muted-foreground">— Ishu Chaurasiya</p>
             </motion.div>
           </div>
         </div>
