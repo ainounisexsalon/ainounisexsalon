@@ -39,6 +39,7 @@ const App = () => (
         </Routes>
         <Footer />
         <WhatsAppButton />
+        <Chatbot />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
