@@ -50,6 +50,16 @@ const images = [
   { src: academy, category: "Salon", alt: "Academy" },
   { src: gallerySkincare1, category: "Skin Care", alt: "Facial Treatment" },
   { src: gallerySkincare2, category: "Skin Care", alt: "Derma Treatment" },
+  { src: galleryCustomer6, category: "Customer", alt: "Party Look Styling" },
+  { src: galleryBridal1, category: "Bridal", alt: "Traditional Bridal Look" },
+  { src: galleryBridal2, category: "Bridal", alt: "Bridal with Green Jewellery" },
+  { src: galleryBridal3, category: "Bridal", alt: "Ice Blue Bridal Gown" },
+  { src: galleryBridal4, category: "Bridal", alt: "Red Bridal with Bouquet" },
+  { src: galleryBridal5, category: "Bridal", alt: "Maroon Bridal Duo Look" },
+  { src: galleryBridal6, category: "Bridal", alt: "Elegant Bridal Portrait" },
+  { src: galleryBridal7, category: "Bridal", alt: "Red Bridal with Gold Jewellery" },
+  { src: galleryBridal8, category: "Bridal", alt: "Classic Red Bridal Look" },
+  { src: galleryBridal9, category: "Bridal", alt: "Golden Bridal Styling" },
 ];
 
 const instagramAccounts = [
