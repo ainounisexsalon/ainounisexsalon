@@ -18,6 +18,16 @@ import gallerySalonWash from "@/assets/gallery-salon-wash.jpg";
 import gallerySalonChairs from "@/assets/gallery-salon-chairs.jpg";
 import gallerySkincare1 from "@/assets/gallery-skincare1.jpg";
 import gallerySkincare2 from "@/assets/gallery-skincare2.jpg";
+import galleryCustomer6 from "@/assets/gallery-customer6.jpg";
+import galleryBridal1 from "@/assets/gallery-bridal1.jpg";
+import galleryBridal2 from "@/assets/gallery-bridal2.jpg";
+import galleryBridal3 from "@/assets/gallery-bridal3.jpg";
+import galleryBridal4 from "@/assets/gallery-bridal4.jpg";
+import galleryBridal5 from "@/assets/gallery-bridal5.jpg";
+import galleryBridal6 from "@/assets/gallery-bridal6.jpg";
+import galleryBridal7 from "@/assets/gallery-bridal7.jpg";
+import galleryBridal8 from "@/assets/gallery-bridal8.jpg";
+import galleryBridal9 from "@/assets/gallery-bridal9.jpg";
 import { X, Instagram } from "lucide-react";
 
 const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Skin Care", "Salon"];
