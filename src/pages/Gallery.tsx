@@ -69,6 +69,15 @@ const images = [
   { src: galleryBridal7, category: "Bridal", alt: "Red Bridal with Gold Jewellery" },
   { src: galleryBridal8, category: "Bridal", alt: "Classic Red Bridal Look" },
   { src: galleryBridal9, category: "Bridal", alt: "Golden Bridal Styling" },
+  { src: galleryBaSkincare, category: "Before After", alt: "Skin Care Before & After" },
+  { src: galleryBaHair, category: "Before After", alt: "Hair Treatment Before & After" },
+  { src: galleryBaMakeup1, category: "Before After", alt: "Makeup Transformation" },
+  { src: galleryBaMakeup2, category: "Before After", alt: "Party Makeover Before & After" },
+  { src: galleryHair1, category: "Hair", alt: "Layered Hair Styling" },
+  { src: galleryHair2, category: "Hair", alt: "Bouncy Blow Dry" },
+  { src: galleryCustomer7, category: "Customer", alt: "Golden Gown Party Look" },
+  { src: galleryCustomer8, category: "Customer", alt: "Floral Lehenga Look" },
+  { src: galleryHair3, category: "Hair", alt: "Hair Color & Cut" },
 ];
 
 const instagramAccounts = [
