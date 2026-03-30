@@ -28,9 +28,18 @@ import galleryBridal6 from "@/assets/gallery-bridal6.jpg";
 import galleryBridal7 from "@/assets/gallery-bridal7.jpg";
 import galleryBridal8 from "@/assets/gallery-bridal8.jpg";
 import galleryBridal9 from "@/assets/gallery-bridal9.jpg";
+import galleryBaSkincare from "@/assets/gallery-ba-skincare.jpg";
+import galleryBaHair from "@/assets/gallery-ba-hair.jpg";
+import galleryBaMakeup1 from "@/assets/gallery-ba-makeup1.jpg";
+import galleryBaMakeup2 from "@/assets/gallery-ba-makeup2.jpg";
+import galleryHair1 from "@/assets/gallery-hair1.jpg";
+import galleryHair2 from "@/assets/gallery-hair2.jpg";
+import galleryCustomer7 from "@/assets/gallery-customer7.jpg";
+import galleryCustomer8 from "@/assets/gallery-customer8.jpg";
+import galleryHair3 from "@/assets/gallery-hair3.jpg";
 import { X, Instagram } from "lucide-react";
 
-const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Skin Care", "Salon"];
+const categories = ["All", "Customer", "Bridal", "Hair", "Makeup", "Skin Care", "Before After", "Salon"];
 
 const images = [
   { src: galleryCustomer1, category: "Customer", alt: "Party Makeup Look" },
