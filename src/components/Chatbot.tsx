@@ -207,6 +207,15 @@ const Chatbot = () => {
     setInputValue("");
 
     // If we're in a booking flow step
+    if (booking.step === "awaiting_name") {
+      const updated = { ...booking, name: trimmed, step: "awaiting_date" as BookingStep };
+      setBooking(updated);
+      setTimeout(() => {
+        addBot(`Welcome ${trimmed}! 😊\n\n${getBookingDatePrompt(updated.service)}`);
+      }, 400);
+      return;
+    }
+
     if (booking.step === "awaiting_date") {
       const updated = { ...booking, dateTime: trimmed, step: "awaiting_location" as BookingStep };
       setBooking(updated);
