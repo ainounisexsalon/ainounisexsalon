@@ -11,7 +11,7 @@ const branches = [
     whatsapp: "918318083496",
     instagram: "https://www.instagram.com/ainounisexsalon",
     instaHandle: "@ainounisexsalon",
-    stars: "4.5",
+    stars: "4.6",
     mapEmbed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3548.0!2d82.76!3d26.79!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2sBasti%2C+Uttar+Pradesh!5e0!3m2!1sen!2sin!4v1",
   },
   {

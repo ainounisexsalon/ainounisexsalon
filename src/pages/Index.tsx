@@ -113,7 +113,7 @@ const Index = () => {
             {[
               {
                 city: "Basti",
-                stars: "4.5",
+                stars: "4.6",
                 address: "Mauja Pikaura, Shiv Gulam, H no – 89, opposite CANARA BANK, Malviya Nagar, Basti, UP 272001",
                 phone: "+91 83180 83496",
                 whatsapp: "918318083496",
