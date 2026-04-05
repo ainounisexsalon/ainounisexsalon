@@ -11,6 +11,7 @@ import {
   WHATSAPP_NUMBERS,
   getInitialCategoryResponse,
   getSubOptionResponse,
+  getBookingNamePrompt,
   getBookingDatePrompt,
   getBookingLocationPrompt,
   getBookingSummary,
@@ -24,16 +25,17 @@ const getSpeechRecognition = (): (new () => any) | null => {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 };
 
-type BookingStep = "none" | "awaiting_date" | "awaiting_location" | "complete";
+type BookingStep = "none" | "awaiting_name" | "awaiting_date" | "awaiting_location" | "complete";
 
 interface BookingContext {
   step: BookingStep;
   service: string;
+  name: string;
   dateTime: string;
   location: string;
 }
 
-const INITIAL_BOOKING: BookingContext = { step: "none", service: "", dateTime: "", location: "" };
+const INITIAL_BOOKING: BookingContext = { step: "none", service: "", name: "", dateTime: "", location: "" };
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
@@ -114,11 +116,11 @@ const Chatbot = () => {
     );
   };
 
-  // Start booking flow
+  // Start booking flow — ask name first
   const startBookingFlow = (service: string) => {
-    setBooking({ step: "awaiting_date", service, dateTime: "", location: "" });
+    setBooking({ step: "awaiting_name", service, name: "", dateTime: "", location: "" });
     setTimeout(() => {
-      addBot(getBookingDatePrompt(service));
+      addBot(getBookingNamePrompt(service));
     }, 400);
   };
 
@@ -134,12 +136,14 @@ const Chatbot = () => {
     }, 400);
   };
 
-  // Handle sub-option click (service detail → show location CTA)
+  // Handle sub-option click → start booking flow
   const handleSubOptionClick = (option: MenuOption) => {
     addUser(`${option.emoji} ${option.label}`);
     setTimeout(() => {
       const response = getSubOptionResponse(option.id);
-      addBot(response, LOCATION_CTA);
+      addBot(response);
+      // Start booking flow after showing service details
+      startBookingFlow(option.label);
     }, 400);
   };
 
@@ -153,8 +157,8 @@ const Chatbot = () => {
       setBooking(updatedBooking);
 
       setTimeout(() => {
-        addBot(getBookingSummary(updatedBooking.service, updatedBooking.dateTime, loc));
-        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n\nPlease confirm. Thank you!`;
+        addBot(getBookingSummary(updatedBooking.name, updatedBooking.service, updatedBooking.dateTime, loc));
+        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n👤 Name: ${updatedBooking.name}\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n📍 Branch: ${loc}\n\nPlease confirm. Thank you!`;
         setTimeout(() => {
           openWhatsApp(loc, waMsg);
           addBot(`📲 WhatsApp open ho raha hai (${loc})...\n\nHumari team booking confirm karegi! 😊\n\n👉 Kuch aur help chahiye? Type kare 👇`);
@@ -203,6 +207,15 @@ const Chatbot = () => {
     setInputValue("");
 
     // If we're in a booking flow step
+    if (booking.step === "awaiting_name") {
+      const updated = { ...booking, name: trimmed, step: "awaiting_date" as BookingStep };
+      setBooking(updated);
+      setTimeout(() => {
+        addBot(`Welcome ${trimmed}! 😊\n\n${getBookingDatePrompt(updated.service)}`);
+      }, 400);
+      return;
+    }
+
     if (booking.step === "awaiting_date") {
       const updated = { ...booking, dateTime: trimmed, step: "awaiting_location" as BookingStep };
       setBooking(updated);
@@ -316,7 +329,9 @@ const Chatbot = () => {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     placeholder={
-                      booking.step === "awaiting_date"
+                      booking.step === "awaiting_name"
+                        ? "Apna naam type karo... 👤"
+                        : booking.step === "awaiting_date"
                         ? "Date & time type karo... 📅"
                         : "Apna question type karo... 💬"
                     }
