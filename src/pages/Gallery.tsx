@@ -99,22 +99,38 @@ const Gallery = () => {
 
   const filtered = active === "All" ? images : images.filter((img) => img.category === active);
 
-  // Load Instagram embed script
+  // Load Instagram embed script and process embeds
   useEffect(() => {
+    const processEmbeds = () => {
+      if ((window as any).instgrm) {
+        (window as any).instgrm.Embeds.process();
+      }
+    };
+
+    // Remove any existing instagram embed script to force reload
+    const existingScript = document.querySelector('script[src="https://www.instagram.com/embed.js"]');
+    if (existingScript) {
+      existingScript.remove();
+    }
+
+    // Reset instgrm object so it re-processes
+    if ((window as any).instgrm) {
+      delete (window as any).instgrm;
+    }
+
     const script = document.createElement("script");
     script.src = "https://www.instagram.com/embed.js";
     script.async = true;
-    document.body.appendChild(script);
-    return () => {
-      document.body.removeChild(script);
+    script.onload = () => {
+      setTimeout(processEmbeds, 500);
     };
-  }, []);
+    document.body.appendChild(script);
 
-  // Re-process embeds when component mounts
-  useEffect(() => {
-    if ((window as any).instgrm) {
-      (window as any).instgrm.Embeds.process();
-    }
+    return () => {
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
   }, []);
 
   return (
