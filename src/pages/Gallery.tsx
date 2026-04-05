@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import instagramBastiImg from "@/assets/instagram-basti.png";
 import SectionHeading from "@/components/SectionHeading";
 import serviceBridal from "@/assets/service-bridal.jpg";
 import serviceHair from "@/assets/service-hair.jpg";
@@ -199,50 +200,91 @@ const Gallery = () => {
             subtitle="See our latest transformations and updates from both branches"
           />
           <div className="grid md:grid-cols-2 gap-8">
-            {instagramAccounts.map((account) => (
-              <div key={account.handle} className="space-y-4">
-                <div className="flex items-center justify-center gap-2">
-                  <Instagram className="text-primary" size={20} />
-                  <a
-                    href={account.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-lg font-semibold text-foreground hover:text-primary transition-colors"
-                  >
-                    {account.handle}
-                  </a>
-                  <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                    {account.branch}
-                  </span>
-                </div>
-                <div className="rounded-xl overflow-hidden border border-border bg-card">
-                  <blockquote
-                    className="instagram-media"
-                    data-instgrm-permalink={`${account.url}/`}
-                    data-instgrm-version="14"
-                    style={{
-                      background: "transparent",
-                      border: 0,
-                      margin: "0 auto",
-                      maxWidth: "540px",
-                      minWidth: "326px",
-                      width: "100%",
-                    }}
-                  />
-                </div>
-                <div className="text-center">
-                  <a
-                    href={account.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-gold text-primary-foreground text-sm font-semibold rounded-full hover:opacity-90 transition-opacity"
-                  >
-                    <Instagram size={16} />
-                    Follow {account.branch} Branch
-                  </a>
-                </div>
+            {/* Basti - Static Image */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-center gap-2">
+                <Instagram className="text-primary" size={20} />
+                <a
+                  href="https://www.instagram.com/ainounisexsalon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-lg font-semibold text-foreground hover:text-primary transition-colors"
+                >
+                  @ainounisexsalon
+                </a>
+                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  Basti
+                </span>
               </div>
-            ))}
+              <a
+                href="https://www.instagram.com/ainounisexsalon"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-xl overflow-hidden border border-border bg-card"
+              >
+                <img
+                  src={instagramBastiImg}
+                  alt="AINÓ Salon Basti Instagram Profile"
+                  className="w-full max-w-[540px] mx-auto object-cover"
+                  loading="lazy"
+                />
+              </a>
+              <div className="text-center">
+                <a
+                  href="https://www.instagram.com/ainounisexsalon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-gold text-primary-foreground text-sm font-semibold rounded-full hover:opacity-90 transition-opacity"
+                >
+                  <Instagram size={16} />
+                  Follow Basti Branch
+                </a>
+              </div>
+            </div>
+
+            {/* Gorakhpur - Embed */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-center gap-2">
+                <Instagram className="text-primary" size={20} />
+                <a
+                  href="https://www.instagram.com/ainosalon06"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-lg font-semibold text-foreground hover:text-primary transition-colors"
+                >
+                  @ainosalon06
+                </a>
+                <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  Gorakhpur
+                </span>
+              </div>
+              <div className="rounded-xl overflow-hidden border border-border bg-card">
+                <blockquote
+                  className="instagram-media"
+                  data-instgrm-permalink="https://www.instagram.com/ainosalon06/"
+                  data-instgrm-version="14"
+                  style={{
+                    background: "transparent",
+                    border: 0,
+                    margin: "0 auto",
+                    maxWidth: "540px",
+                    minWidth: "326px",
+                    width: "100%",
+                  }}
+                />
+              </div>
+              <div className="text-center">
+                <a
+                  href="https://www.instagram.com/ainosalon06"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-gold text-primary-foreground text-sm font-semibold rounded-full hover:opacity-90 transition-opacity"
+                >
+                  <Instagram size={16} />
+                  Follow Gorakhpur Branch
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
