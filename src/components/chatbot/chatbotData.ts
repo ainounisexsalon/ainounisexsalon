@@ -39,7 +39,7 @@ export const LOCATION_CTA: MenuOption[] = [
   { emoji: "📍", label: "Gorakhpur", id: "Gorakhpur" },
 ];
 
-export const WELCOME_MESSAGE = `Hi! Welcome to AINÓ 💄✨\nMain aapka AINÓAI Beauty Assistant hoon — aap jo bhi poochna chahte ho, main help karunga instantly 😊\n\n👉 Please select what you're looking for:`;
+export const WELCOME_MESSAGE = `Hi! Welcome to AINÓ 💄✨\nMain aapka AINÓAI Beauty Assistant hoon — main aapko services, courses aur booking me instantly help karunga 😊\n\n👉 Please choose what you're looking for:`;
 
 // Helper: price range from service data
 function getPriceRange(categoryId: string, subTitle: string): string {
@@ -86,11 +86,11 @@ function getTopItems(categoryId: string, subTitle: string, count = 4): string {
 export function getInitialCategoryResponse(catId: string): string {
   switch (catId) {
     case "hair":
-      return `Great choice 💇‍♀️\n\nHair services available:\n\n${getTopItems("hair", "Hair Cut")}\n\nStyling: ${getPriceRange("hair", "Hairstyling")}\nColoring: ${getPriceRange("hair", "Hair Coloring")}\nSpa: ${getPriceRange("hair", "Hair Spa")}\n\n👉 Kuch specific jaanna hai? Just type your question!\n\n👉 Ya appointment book karna hai?`;
+      return `Great choice 💇‍♀️\n\nHumare paas following hair services available hain:\n\n• Hair Cut: ${getPriceRange("hair", "Hair Cut")}\n• Styling: ${getPriceRange("hair", "Hairstyling")}\n• Coloring: ${getPriceRange("hair", "Hair Coloring")}\n• Spa/Treatment: ${getPriceRange("hair", "Hair Spa")}\n\n👉 Konsi service chahiye? Just type your choice 😊\n\nExamples: Haircut / Color / Smoothening / Spa`;
     case "skin":
-      return `Let's get your skin glowing ✨\n\nFacials: ${getPriceRange("skin", "Facial")}\nClean-Up: ${getPriceRange("skin", "Clean-Up")}\nDetan: ${getPriceRange("skin", "Detan")}\nWaxing: ${getPriceRange("skin", "Waxing - Regular")}\nThreading: ${getPriceRange("skin", "Threading")}\n\n👉 Kaunsi service chahiye? Just type!\n\n👉 Korean facial, O3, Bridal glow sab available hai`;
+      return `Let's get your skin glowing ✨\n\nHumare paas following services available hain:\n\n• Facials: ${getPriceRange("skin", "Facial")}\n• Clean-Up: ${getPriceRange("skin", "Clean-Up")}\n• Detan: ${getPriceRange("skin", "Detan")}\n• Waxing: ${getPriceRange("skin", "Waxing - Regular")}\n• Threading: ${getPriceRange("skin", "Threading")}\n\n👉 Konsi service chahiye? Just type your choice 😊\n\nExamples: Facial / Cleanup / Waxing`;
     case "makeup":
-      return `Makeup services available 💄✨\n\nBridal: ₹8,500 – ₹41,000\nEngagement/Party: ₹7,200 – ₹36,000\nDaily/Corporate: ₹1,800\n\nIncludes: Makeup + Hair + Draping\n\n👉 Aapka event kya hai? Main best package suggest karunga 😊`;
+      return `Makeup services available 💄✨\n\n• Bridal Makeup: ₹8,500 – ₹41,000\n• Party/Engagement: ₹7,200 – ₹36,000\n• Daily/Corporate: ₹1,800\n\nIncludes: Makeup + Hair + Draping\n\n👉 Aapka event kya hai? Main best package suggest karunga 😊\n\nExamples: Bridal / Party / Engagement`;
     case "courses":
       return `Start your beauty career 🚀\n\n💄 Basic Makeup: ₹15K–₹25K (3 months)\n💼 Professional: ₹40K–₹70K (3-4 months)\n💇‍♀️ Hair Stylist: ₹25K–₹45K\n💎 Advanced Hair: ₹50K–₹80K\n🔥 Combo: ₹30K–₹1,20,000\n\n🔥 25% OFF running!\n✔ Certificate + Placement + Internship\n\n👉 Kaunsa course interest hai? Just type!`;
     case "other":
@@ -98,6 +98,19 @@ export function getInitialCategoryResponse(catId: string): string {
     default:
       return `Kaise help karu? 😊\n\n👉 Apna question type karo 👇`;
   }
+}
+
+// Booking flow step responses
+export function getBookingDatePrompt(service: string): string {
+  return `Great choice ✨\n\n👉 ${service} ke liye appointment book karte hain!\n\n👉 Aap kis date aur time pe aana chahte ho?\n\nExample: "Kal 3 baje" / "15 April 2 PM" / "This weekend"`;
+}
+
+export function getBookingLocationPrompt(service: string, dateTime: string): string {
+  return `Perfect 👍\n\n👉 Please choose your preferred location 📍`;
+}
+
+export function getBookingSummary(service: string, dateTime: string, location: string): string {
+  return `Awesome 🎉\n\n👉 Aapki booking details:\n\n✅ Service: ${service}\n📅 Date & Time: ${dateTime}\n📍 Location: ${location}\n\n👉 Abhi confirm karne ke liye WhatsApp pe continue karein 👇`;
 }
 
 // ─── 500+ QUESTION INTENT SYSTEM ───
