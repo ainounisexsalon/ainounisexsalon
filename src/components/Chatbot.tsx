@@ -10,6 +10,9 @@ import {
   WELCOME_MESSAGE,
   WHATSAPP_NUMBERS,
   getInitialCategoryResponse,
+  getBookingDatePrompt,
+  getBookingLocationPrompt,
+  getBookingSummary,
   detectIntent,
   getFallbackResponse,
 } from "./chatbot/chatbotData";
@@ -20,14 +23,25 @@ const getSpeechRecognition = (): (new () => any) | null => {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 };
 
+type BookingStep = "none" | "awaiting_date" | "awaiting_location" | "complete";
+
+interface BookingContext {
+  step: BookingStep;
+  service: string;
+  dateTime: string;
+  location: string;
+}
+
+const INITIAL_BOOKING: BookingContext = { step: "none", service: "", dateTime: "", location: "" };
+
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
-  // phase: "menu" = show initial menu, "ai" = pure AI text mode
   const [phase, setPhase] = useState<"menu" | "ai">("menu");
+  const [booking, setBooking] = useState<BookingContext>(INITIAL_BOOKING);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -84,30 +98,37 @@ const Chatbot = () => {
   const handleReset = () => {
     setMessages([]);
     setPhase("menu");
+    setBooking(INITIAL_BOOKING);
     setInputValue("");
     setTimeout(() => addBot(WELCOME_MESSAGE, INITIAL_MENU), 300);
   };
 
-  const openWhatsApp = (location: string) => {
+  const openWhatsApp = (location: string, customMessage?: string) => {
     const number = WHATSAPP_NUMBERS[location];
     if (!number) return;
+    const msg = customMessage || `Hello AINÓ Salon (${location})! I'd like to know more. Thank you!`;
     window.open(
-      `https://wa.me/${number}?text=${encodeURIComponent(
-        `Hello AINÓ Salon (${location})! I'd like to know more. Thank you!`
-      )}`,
+      `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
       "_blank"
     );
+  };
+
+  // Start booking flow
+  const startBookingFlow = (service: string) => {
+    setBooking({ step: "awaiting_date", service, dateTime: "", location: "" });
+    setTimeout(() => {
+      addBot(getBookingDatePrompt(service));
+    }, 400);
   };
 
   // Handle initial menu selection (ONLY ONCE)
   const handleInitialMenuSelect = (option: MenuOption) => {
     addUser(`${option.emoji} ${option.label}`);
-    setPhase("ai"); // Switch to AI mode permanently
+    setPhase("ai");
 
     setTimeout(() => {
       const response = getInitialCategoryResponse(option.id);
-      addBot(response + "\n\n👉 Would you like to contact us?", LOCATION_CTA);
-      // Focus input after switching to AI mode
+      addBot(response);
       setTimeout(() => inputRef.current?.focus(), 100);
     }, 400);
   };
@@ -115,6 +136,24 @@ const Chatbot = () => {
   // Handle location CTA click
   const handleLocationClick = (option: MenuOption) => {
     addUser(`${option.emoji} ${option.label}`);
+
+    if (booking.step === "awaiting_location") {
+      const loc = option.label;
+      const updatedBooking = { ...booking, location: loc, step: "complete" as BookingStep };
+      setBooking(updatedBooking);
+
+      setTimeout(() => {
+        addBot(getBookingSummary(updatedBooking.service, updatedBooking.dateTime, loc));
+        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n\nPlease confirm. Thank you!`;
+        setTimeout(() => {
+          openWhatsApp(loc, waMsg);
+          addBot(`📲 WhatsApp open ho raha hai (${loc})...\n\nHumari team booking confirm karegi! 😊\n\n👉 Kuch aur help chahiye? Type kare 👇`);
+          setBooking(INITIAL_BOOKING);
+        }, 1000);
+      }, 400);
+      return;
+    }
+
     openWhatsApp(option.label);
     setTimeout(() => {
       addBot(
@@ -123,17 +162,22 @@ const Chatbot = () => {
     }, 500);
   };
 
-  // Handle option clicks (routes to right handler)
+  // Handle option clicks
   const handleOptionSelect = (option: MenuOption) => {
     if (phase === "menu" && INITIAL_MENU.some((m) => m.id === option.id)) {
       handleInitialMenuSelect(option);
       return;
     }
-    // Location CTA
     if (LOCATION_CTA.some((l) => l.id === option.id)) {
       handleLocationClick(option);
       return;
     }
+  };
+
+  // Detect booking-related keywords
+  const isBookingTrigger = (text: string): boolean => {
+    const lower = text.toLowerCase();
+    return ["book", "appointment", "slot", "reserve", "visit karna", "aana chahta", "aana hai"].some(k => lower.includes(k));
   };
 
   // Handle free-form text input (AI mode)
@@ -143,11 +187,29 @@ const Chatbot = () => {
     addUser(trimmed);
     setInputValue("");
 
+    // If we're in a booking flow step
+    if (booking.step === "awaiting_date") {
+      const updated = { ...booking, dateTime: trimmed, step: "awaiting_location" as BookingStep };
+      setBooking(updated);
+      setTimeout(() => {
+        addBot(getBookingLocationPrompt(updated.service, trimmed), LOCATION_CTA);
+      }, 400);
+      return;
+    }
+
+    // Check if user wants to book
+    if (isBookingTrigger(trimmed)) {
+      setTimeout(() => {
+        addBot("Appointment book karte hain! 😊\n\n👉 Kaunsi service ke liye appointment chahiye?\n\nExample: Haircut / Facial / Bridal Makeup / Keratin");
+      }, 400);
+      return;
+    }
+
     // Intent detection from 500+ Q&A knowledge base
     const intent = detectIntent(trimmed);
     if (intent) {
       setTimeout(() => {
-        addBot(intent.response + "\n\n👉 Would you like to contact us?", LOCATION_CTA);
+        addBot(intent.response + "\n\n👉 Would you like to book or contact us?", LOCATION_CTA);
       }, 500);
     } else {
       const fallback = getFallbackResponse(trimmed);
@@ -192,7 +254,7 @@ const Chatbot = () => {
                 <Bot size={20} className="text-background" />
                 <div>
                   <h3 className="font-display font-bold text-background text-sm">AINÓAI</h3>
-                  <p className="text-background/70 text-xs">Smart Beauty Guide • English & Hindi</p>
+                  <p className="text-background/70 text-xs">Smart Beauty Booking Assistant</p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -218,7 +280,6 @@ const Chatbot = () => {
                 <ChatMessageBubble key={i} msg={msg} />
               ))}
 
-              {/* Show active option buttons (initial menu OR location CTA) */}
               {activeOptions && activeOptions.length > 0 && (
                 <OptionButtons options={activeOptions} onSelect={handleOptionSelect} />
               )}
@@ -239,7 +300,11 @@ const Chatbot = () => {
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Apna question type karo... 💬"
+                    placeholder={
+                      booking.step === "awaiting_date"
+                        ? "Date & time type karo... 📅"
+                        : "Apna question type karo... 💬"
+                    }
                     className="flex-1 bg-secondary/50 border border-border rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
                   />
                   {speechSupported && (
@@ -274,7 +339,7 @@ const Chatbot = () => {
             {/* Tagline */}
             <div className="px-3 py-1.5 bg-muted/50 text-center shrink-0">
               <p className="text-[10px] text-muted-foreground">
-                AINÓAI — Aapka personal beauty expert & career guide 💄🚀
+                AINÓAI — Aapka personal beauty booking assistant 💄🚀
               </p>
             </div>
           </motion.div>
