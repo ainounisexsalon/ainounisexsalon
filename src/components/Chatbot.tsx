@@ -329,7 +329,9 @@ const Chatbot = () => {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     placeholder={
-                      booking.step === "awaiting_date"
+                      booking.step === "awaiting_name"
+                        ? "Apna naam type karo... 👤"
+                        : booking.step === "awaiting_date"
                         ? "Date & time type karo... 📅"
                         : "Apna question type karo... 💬"
                     }
