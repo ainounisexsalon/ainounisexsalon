@@ -11,10 +11,12 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import Courses from "./pages/Courses";
-
 import Gallery from "./pages/Gallery";
 import Franchise from "./pages/Franchise";
 import Contact from "./pages/Contact";
+import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
+import SEOLocationPage from "./pages/SEOLocationPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,10 +33,12 @@ const App = () => (
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/courses" element={<Courses />} />
-          
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/franchise" element={<Franchise />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/:slug" element={<SEOLocationPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <Footer />

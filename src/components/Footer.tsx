@@ -72,8 +72,25 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-border mt-12 pt-8 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} AINÓ Unisex Salon & Academy. All rights reserved.
+        {/* SEO Text */}
+        <div className="border-t border-border mt-12 pt-8">
+          <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl mx-auto text-center mb-6">
+            AINÓ is one of the best salons in Basti and Gorakhpur, offering bridal makeup, hair styling, grooming, and beauty services. We are known for our HD bridal makeup, professional makeup artists, and affordable luxury services near you. Our academy provides certified beauty courses with placement support — start your career in makeup, hair styling, and beauty today.
+          </p>
+          <div className="flex flex-wrap gap-3 justify-center mb-6">
+            <Link to="/bridal-makeup-basti" className="text-xs text-muted-foreground hover:text-primary transition-colors">Bridal Makeup Basti</Link>
+            <span className="text-muted-foreground/30">•</span>
+            <Link to="/bridal-makeup-gorakhpur" className="text-xs text-muted-foreground hover:text-primary transition-colors">Bridal Makeup Gorakhpur</Link>
+            <span className="text-muted-foreground/30">•</span>
+            <Link to="/best-salon-basti" className="text-xs text-muted-foreground hover:text-primary transition-colors">Best Salon Basti</Link>
+            <span className="text-muted-foreground/30">•</span>
+            <Link to="/best-salon-gorakhpur" className="text-xs text-muted-foreground hover:text-primary transition-colors">Best Salon Gorakhpur</Link>
+            <span className="text-muted-foreground/30">•</span>
+            <Link to="/blog" className="text-xs text-muted-foreground hover:text-primary transition-colors">Blog</Link>
+          </div>
+          <p className="text-center text-sm text-muted-foreground">
+            © {new Date().getFullYear()} AINÓ Unisex Salon & Academy. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
