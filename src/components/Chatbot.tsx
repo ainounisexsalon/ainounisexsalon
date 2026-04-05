@@ -136,12 +136,14 @@ const Chatbot = () => {
     }, 400);
   };
 
-  // Handle sub-option click (service detail → show location CTA)
+  // Handle sub-option click → start booking flow
   const handleSubOptionClick = (option: MenuOption) => {
     addUser(`${option.emoji} ${option.label}`);
     setTimeout(() => {
       const response = getSubOptionResponse(option.id);
-      addBot(response, LOCATION_CTA);
+      addBot(response);
+      // Start booking flow after showing service details
+      startBookingFlow(option.label);
     }, 400);
   };
 
