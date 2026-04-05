@@ -11,6 +11,7 @@ import {
   WHATSAPP_NUMBERS,
   getInitialCategoryResponse,
   getSubOptionResponse,
+  getBookingNamePrompt,
   getBookingDatePrompt,
   getBookingLocationPrompt,
   getBookingSummary,

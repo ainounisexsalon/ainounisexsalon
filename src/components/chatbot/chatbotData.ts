@@ -193,16 +193,20 @@ export function getSubOptionResponse(subId: string): string {
 }
 
 // Booking flow step responses
+export function getBookingNamePrompt(service: string): string {
+  return `Great choice ✨\n\n👉 ${service} ke liye booking shuru karte hain!\n\n👉 Pehle aapka naam bataye 😊`;
+}
+
 export function getBookingDatePrompt(service: string): string {
-  return `Great choice ✨\n\n👉 ${service} ke liye appointment book karte hain!\n\n👉 Aap kis date aur time pe aana chahte ho?\n\nExample: "Kal 3 baje" / "15 April 2 PM" / "This weekend"`;
+  return `👉 Ab date aur time bataye — kab aana chahte hain?\n\nExample: "Kal 3 baje" / "15 April 2 PM" / "This weekend"`;
 }
 
 export function getBookingLocationPrompt(service: string, dateTime: string): string {
-  return `Perfect 👍\n\n👉 Please choose your preferred location 📍`;
+  return `Perfect 👍\n\n👉 Kaunsa branch prefer karenge? 📍`;
 }
 
-export function getBookingSummary(service: string, dateTime: string, location: string): string {
-  return `Awesome 🎉\n\n👉 Aapki booking details:\n\n✅ Service: ${service}\n📅 Date & Time: ${dateTime}\n📍 Location: ${location}\n\n👉 Abhi confirm karne ke liye WhatsApp pe continue karein 👇`;
+export function getBookingSummary(name: string, service: string, dateTime: string, location: string): string {
+  return `Awesome 🎉\n\n👉 Aapki booking details:\n\n👤 Name: ${name}\n✅ Service: ${service}\n📅 Date & Time: ${dateTime}\n📍 Location: ${location}\n\n👉 Abhi confirm karne ke liye WhatsApp pe redirect ho rahe hain... 📲`;
 }
 
 // ─── 500+ QUESTION INTENT SYSTEM ───
