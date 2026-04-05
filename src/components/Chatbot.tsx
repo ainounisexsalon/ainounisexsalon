@@ -157,8 +157,8 @@ const Chatbot = () => {
       setBooking(updatedBooking);
 
       setTimeout(() => {
-        addBot(getBookingSummary(updatedBooking.service, updatedBooking.dateTime, loc));
-        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n\nPlease confirm. Thank you!`;
+        addBot(getBookingSummary(updatedBooking.name, updatedBooking.service, updatedBooking.dateTime, loc));
+        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n👤 Name: ${updatedBooking.name}\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n📍 Branch: ${loc}\n\nPlease confirm. Thank you!`;
         setTimeout(() => {
           openWhatsApp(loc, waMsg);
           addBot(`📲 WhatsApp open ho raha hai (${loc})...\n\nHumari team booking confirm karegi! 😊\n\n👉 Kuch aur help chahiye? Type kare 👇`);
