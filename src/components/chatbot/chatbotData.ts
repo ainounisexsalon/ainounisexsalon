@@ -82,21 +82,113 @@ function getTopItems(categoryId: string, subTitle: string, count = 4): string {
     .join("\n");
 }
 
-// ─── INITIAL CATEGORY RESPONSES (shown once after first menu tap) ───
-export function getInitialCategoryResponse(catId: string): string {
+// ─── SUB-MENUS (shown after initial category selection) ───
+export const SUB_MENUS: Record<string, MenuOption[]> = {
+  hair: [
+    { emoji: "✂️", label: "Hair Cut", id: "sub_haircut" },
+    { emoji: "💁‍♀️", label: "Hair Styling", id: "sub_hairstyling" },
+    { emoji: "🎨", label: "Hair Coloring", id: "sub_haircoloring" },
+    { emoji: "💆‍♀️", label: "Hair Spa", id: "sub_hairspa" },
+    { emoji: "✨", label: "Smoothening / Keratin", id: "sub_smoothening" },
+    { emoji: "🌈", label: "Highlights", id: "sub_highlights" },
+  ],
+  skin: [
+    { emoji: "💆‍♀️", label: "Facial", id: "sub_facial" },
+    { emoji: "🧹", label: "Clean-Up", id: "sub_cleanup" },
+    { emoji: "☀️", label: "Detan", id: "sub_detan" },
+    { emoji: "🪒", label: "Waxing", id: "sub_waxing" },
+    { emoji: "🧵", label: "Threading", id: "sub_threading" },
+    { emoji: "💅", label: "Bleach", id: "sub_bleach" },
+  ],
+  makeup: [
+    { emoji: "👰", label: "Bridal Makeup", id: "sub_bridal" },
+    { emoji: "🎉", label: "Party / Engagement", id: "sub_party" },
+    { emoji: "💼", label: "Daily / Corporate", id: "sub_daily" },
+    { emoji: "🤵", label: "Groom Makeup", id: "sub_groom" },
+  ],
+  courses: [
+    { emoji: "💄", label: "Basic Makeup Course", id: "sub_basic_course" },
+    { emoji: "💼", label: "Professional Course", id: "sub_pro_course" },
+    { emoji: "💇‍♀️", label: "Hair Course", id: "sub_hair_course" },
+    { emoji: "🔥", label: "Combo Course", id: "sub_combo_course" },
+  ],
+};
+
+// ─── INITIAL CATEGORY RESPONSES ───
+export function getInitialCategoryResponse(catId: string): { text: string; options?: MenuOption[] } {
   switch (catId) {
     case "hair":
-      return `Great choice 💇‍♀️\n\nHumare paas following hair services available hain:\n\n• Hair Cut: ${getPriceRange("hair", "Hair Cut")}\n• Styling: ${getPriceRange("hair", "Hairstyling")}\n• Coloring: ${getPriceRange("hair", "Hair Coloring")}\n• Spa/Treatment: ${getPriceRange("hair", "Hair Spa")}\n\n👉 Konsi service chahiye? Just type your choice 😊\n\nExamples: Haircut / Color / Smoothening / Spa`;
+      return {
+        text: `Great choice 💇‍♀️\n\nHumare paas following hair services available hain:\n\n• Hair Cut: ${getPriceRange("hair", "Hair Cut")}\n• Styling: ${getPriceRange("hair", "Hairstyling")}\n• Coloring: ${getPriceRange("hair", "Hair Coloring")}\n• Spa/Treatment: ${getPriceRange("hair", "Hair Spa")}\n\n👉 Konsi service chahiye? Select kare 👇`,
+        options: SUB_MENUS.hair,
+      };
     case "skin":
-      return `Let's get your skin glowing ✨\n\nHumare paas following services available hain:\n\n• Facials: ${getPriceRange("skin", "Facial")}\n• Clean-Up: ${getPriceRange("skin", "Clean-Up")}\n• Detan: ${getPriceRange("skin", "Detan")}\n• Waxing: ${getPriceRange("skin", "Waxing - Regular")}\n• Threading: ${getPriceRange("skin", "Threading")}\n\n👉 Konsi service chahiye? Just type your choice 😊\n\nExamples: Facial / Cleanup / Waxing`;
+      return {
+        text: `Let's get your skin glowing ✨\n\nHumare paas following services available hain:\n\n• Facials: ${getPriceRange("skin", "Facial")}\n• Clean-Up: ${getPriceRange("skin", "Clean-Up")}\n• Detan: ${getPriceRange("skin", "Detan")}\n• Waxing: ${getPriceRange("skin", "Waxing - Regular")}\n• Threading: ${getPriceRange("skin", "Threading")}\n\n👉 Konsi service chahiye? Select kare 👇`,
+        options: SUB_MENUS.skin,
+      };
     case "makeup":
-      return `Makeup services available 💄✨\n\n• Bridal Makeup: ₹8,500 – ₹41,000\n• Party/Engagement: ₹7,200 – ₹36,000\n• Daily/Corporate: ₹1,800\n\nIncludes: Makeup + Hair + Draping\n\n👉 Aapka event kya hai? Main best package suggest karunga 😊\n\nExamples: Bridal / Party / Engagement`;
+      return {
+        text: `Makeup services available 💄✨\n\n• Bridal Makeup: ₹8,500 – ₹41,000\n• Party/Engagement: ₹7,200 – ₹36,000\n• Daily/Corporate: ₹1,800\n\nIncludes: Makeup + Hair + Draping\n\n👉 Aapka event kya hai? Select kare 👇`,
+        options: SUB_MENUS.makeup,
+      };
     case "courses":
-      return `Start your beauty career 🚀\n\n💄 Basic Makeup: ₹15K–₹25K (3 months)\n💼 Professional: ₹40K–₹70K (3-4 months)\n💇‍♀️ Hair Stylist: ₹25K–₹45K\n💎 Advanced Hair: ₹50K–₹80K\n🔥 Combo: ₹30K–₹1,20,000\n\n🔥 25% OFF running!\n✔ Certificate + Placement + Internship\n\n👉 Kaunsa course interest hai? Just type!`;
+      return {
+        text: `Start your beauty career 🚀\n\n💄 Basic Makeup: ₹15K–₹25K (3 months)\n💼 Professional: ₹40K–₹70K (3-4 months)\n💇‍♀️ Hair Stylist: ₹25K–₹45K\n🔥 Combo: ₹30K–₹1,20,000\n\n🔥 25% OFF running!\n✔ Certificate + Placement + Internship\n\n👉 Kaunsa course? Select kare 👇`,
+        options: SUB_MENUS.courses,
+      };
     case "other":
-      return `Ask me anything 💬\n\nMain AINÓAI hoon — services, pricing, courses, career, booking — sab me help karunga 😊\n\n👉 Apna question type karo 👇`;
+      return { text: `Ask me anything 💬\n\nMain AINÓAI hoon — services, pricing, courses, career, booking — sab me help karunga 😊\n\n👉 Apna question type karo 👇` };
     default:
-      return `Kaise help karu? 😊\n\n👉 Apna question type karo 👇`;
+      return { text: `Kaise help karu? 😊\n\n👉 Apna question type karo 👇` };
+  }
+}
+
+// ─── SUB-OPTION RESPONSES (detail + booking CTA) ───
+export function getSubOptionResponse(subId: string): string {
+  switch (subId) {
+    case "sub_haircut":
+      return `Haircut options 💇‍♀️\n\n• Child (Under 12): ₹300\n• Fringe: ₹300\n• Stylist: ₹600\n• Senior Stylist: ₹880\n\n✔ Premium consultation included\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_hairstyling":
+      return `Hair Styling options 💁‍♀️\n\n• Blow-Dry: ₹300+\n• Wash & Blow Dry: ₹500+\n• Crimping/Ironing: ₹900+\n• Tongs & Roller: ₹1,400+\n• Upstyles: ₹2,100+\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_haircoloring":
+      return `Hair Coloring options 🎨\n\n${getTopItems("hair", "Hair Coloring")}\n\nRange: ${getPriceRange("hair", "Hair Coloring")}\n\n✔ Ammonia-free options available\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_hairspa":
+      return `Hair Spa & Treatment 💆‍♀️\n\n${getTopItems("hair", "Hair Spa")}\n\nRange: ${getPriceRange("hair", "Hair Spa")}\n\n✔ Dandruff, hair fall, dryness ka solution\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_smoothening":
+      return `Smoothening / Keratin 💇‍♀️\n\n✔ Frizz-free, silky smooth hair\n✔ Keratin: 3-6 months result\n✔ Smoothening: 6-8 months result\n\n👉 Price hair length pe depend karta hai\n👉 Free consultation available!\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_highlights":
+      return `Highlights & Balayage ✨\n\nHighlights: ${getPriceRange("hair", "Highlights")}\n\n✔ Crown, T-Section, Full Highlights\n✔ Trendy balayage, ombré, foilyage\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_facial":
+      return `Facial options 💆‍♀️\n\n• Chocolate Revival: ₹1,350\n• AINÓ Insta Glow: ₹3,200\n• Korean Facial: ₹4,500\n• O3 Bridal Glow: ₹4,600\n• Luminance 3+: ₹7,150\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_cleanup":
+      return `Clean-Up options 🧹\n\n• Regular: ₹800\n• Biopower: ₹1,100\n• Fruit: ₹1,300\n\n✔ Monthly recommended for healthy skin\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_detan":
+      return `Detan services ☀️\n\n• Underarms: ₹350\n• Face & Neck: ₹790\n• Full Body: ₹3,900\n\n✔ Milk extracts & kojic acid enriched\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_waxing":
+      return `Waxing options 🪒\n\nRegular: ${getPriceRange("skin", "Waxing - Regular")}\nFlavoured: ${getPriceRange("skin", "Waxing - Flavoured")}\nPeel Off: ${getPriceRange("skin", "Waxing - Peel Off")}\n\n✔ Safe, gentle & effective\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_threading":
+      return `Threading services 🧵\n\n• Eyebrows: ₹65\n• Upper Lip: ₹65\n• Full Face: ₹380\n\n✔ Walk-in bhi available!\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_bleach":
+      return `Bleach services ✨\n\n• Upper Lip: ₹175\n• Face & Neck: ₹700\n• Full Body: ₹3,900\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_bridal":
+      return `Bridal Makeup packages 👰✨\n\n• Classic Crème: ₹8,500\n• Liquid Lustre: ₹12,000+\n• Ultimate Airbrush: ₹18,000+\n• HD Airbrush: ₹24,000+\n• Premium: ₹31,000\n• Designer: ₹41,000\n\nIncludes: Makeup + Hair + Draping\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_party":
+      return `Party / Engagement Makeup 🎉\n\n• Classic Crème: ₹7,200\n• Liquid Lustre: ₹8,800+\n• Airbrush: ₹15,500+\n• HD: ₹21,500\n• Premium: ₹28,000\n\nIncludes: Upstyle + Draping + Nail Enamel\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_daily":
+      return `Daily / Corporate Makeup 💼\n\n• Classy Corporate AINÓ Grooming: ₹1,800\n\n✨ Subtle, effortless premium look\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_groom":
+      return `Groom Styling 🤵\n\nNatural grooming look for wedding day\n\n✔ Skin prep + Makeup + Hair styling\n✔ Bridal package ke saath combo offer!\n\n👉 Book karna hai? Location choose kare 👇`;
+    case "sub_basic_course":
+      return `💄 Basic Makeup Course\n\n⏳ Duration: 3 Months\n💰 Fees: ₹15,000 – ₹25,000 (25% OFF 🔥)\n\n📚 Includes:\n• Skin Types & Product Knowledge\n• Foundation & Base\n• Daily & Party Makeup\n• Basic Eye Makeup\n\n🎁 Certificate + Live Bridal Exposure + Internship\n\n👉 Enroll karna hai? Location choose kare 👇`;
+    case "sub_pro_course":
+      return `💼 Professional Makeup Artist Course\n\n⏳ Duration: 3–4 Months\n💰 Fees: ₹40,000 – ₹70,000 (25% OFF 🔥)\n\n📚 Includes:\n• Bridal Makeup (HD & Advanced)\n• Eye Makeup Mastery\n• Client Handling & Freelancing\n• Hair Styling Basics\n\n🎁 Certification + Placement + Portfolio\n\n👉 Enroll karna hai? Location choose kare 👇`;
+    case "sub_hair_course":
+      return `💇‍♀️ Hair Courses\n\n1️⃣ Hair Stylist Course\n⏳ 2–3 Months | 💰 ₹25,000–₹45,000\n\n2️⃣ Advanced Hair Diploma\n⏳ 3–4 Months | 💰 ₹50,000–₹80,000\n\n🎯 Salon-ready skills!\n\n👉 Enroll karna hai? Location choose kare 👇`;
+    case "sub_combo_course":
+      return `🔥 Combo Courses (Best Value!)\n\n🟢 Basic Beauty Starter\n💰 ₹30,000–₹45,000\n\n🔴 Advanced Professional\n💰 ₹80,000–₹1,20,000\n\n🎯 Full career transformation!\n🔥 25% OFF limited time!\n\n👉 Enroll karna hai? Location choose kare 👇`;
+    default:
+      return `Details available hain 😊\n\n👉 Book karna hai? Location choose kare 👇`;
   }
 }
 
