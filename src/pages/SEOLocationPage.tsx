@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Star, CheckCircle, ChevronRight } from "lucide-react";
 import SEOHead from "@/components/SEOHead";
@@ -103,11 +103,7 @@ const SEOLocationPage = () => {
   const page = slug ? SEO_PAGES[slug] : null;
 
   if (!page) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Page not found</p>
-      </div>
-    );
+    return <Navigate to="/404" replace />;
   }
 
   const waLink = `https://wa.me/${page.whatsapp}?text=${encodeURIComponent(`Hello AINÓ Salon (${page.location})! I'd like to book an appointment. Thank you!`)}`;
