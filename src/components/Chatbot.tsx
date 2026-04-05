@@ -420,7 +420,7 @@ const Chatbot = () => {
             {/* Tagline */}
             <div className="px-3 py-1.5 bg-muted/50 text-center shrink-0">
               <p className="text-[10px] text-muted-foreground">
-                AINÓ AI — Aapka personal beauty expert 💄🚀
+                AINÓAI — Aapka personal beauty expert 💄🚀
               </p>
             </div>
           </motion.div>
