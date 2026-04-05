@@ -367,7 +367,7 @@ export function getFallbackResponse(): string {
   return `I understand your question 😊\n\nLet me help you better — please choose from:\n\n1️⃣ Services & Pricing\n2️⃣ Courses & Training\n3️⃣ Booking & Location\n\nOr type your question and I'll guide you! 💬`;
 }
 
-export const WELCOME_MESSAGE = `Hi! Welcome to AINÓ 💄✨\nMain aapka AI Beauty Assistant hoon — aap jo bhi poochna chahte ho, main help karunga instantly 😊\n\n👉 Please choose what you're looking for:`;
+export const WELCOME_MESSAGE = `Hi! Welcome to AINÓ 💄✨\nMain aapka AINÓAI Beauty Assistant hoon — aap jo bhi poochna chahte ho, main help karunga instantly 😊\n\n👉 Please choose what you're looking for:`;
 
 export const FEEDBACK_MESSAGE = `We value your feedback 🙏\n\nPlease share:\n• Your issue / feedback\n• Location (Basti / Gorakhpur)\n\n👉 Our team will resolve it quickly\n\n📞 Or call directly:\nBasti: +91 83180 83496\nGorakhpur: +91 81738 74417`;
 

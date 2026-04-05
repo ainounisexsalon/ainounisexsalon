@@ -326,7 +326,7 @@ const Chatbot = () => {
               <div className="flex items-center gap-2">
                 <Bot size={20} className="text-background" />
                 <div>
-                  <h3 className="font-display font-bold text-background text-sm">AINÓ AI Assistant</h3>
+                  <h3 className="font-display font-bold text-background text-sm">AINÓAI</h3>
                   <p className="text-background/70 text-xs">Smart Beauty Guide • English & Hindi</p>
                 </div>
               </div>
@@ -420,7 +420,7 @@ const Chatbot = () => {
             {/* Tagline */}
             <div className="px-3 py-1.5 bg-muted/50 text-center shrink-0">
               <p className="text-[10px] text-muted-foreground">
-                AINÓ AI — Aapka personal beauty expert 💄🚀
+                AINÓAI — Aapka personal beauty expert 💄🚀
               </p>
             </div>
           </motion.div>

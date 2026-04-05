@@ -11,7 +11,7 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import Courses from "./pages/Courses";
-import Bridal from "./pages/Bridal";
+
 import Gallery from "./pages/Gallery";
 import Franchise from "./pages/Franchise";
 import Contact from "./pages/Contact";
@@ -31,7 +31,7 @@ const App = () => (
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/courses" element={<Courses />} />
-          <Route path="/bridal" element={<Bridal />} />
+          
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/franchise" element={<Franchise />} />
           <Route path="/contact" element={<Contact />} />
