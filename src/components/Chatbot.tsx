@@ -10,6 +10,7 @@ import {
   WELCOME_MESSAGE,
   WHATSAPP_NUMBERS,
   getInitialCategoryResponse,
+  getSubOptionResponse,
   getBookingDatePrompt,
   getBookingLocationPrompt,
   getBookingSummary,
@@ -127,9 +128,18 @@ const Chatbot = () => {
     setPhase("ai");
 
     setTimeout(() => {
-      const response = getInitialCategoryResponse(option.id);
-      addBot(response);
+      const result = getInitialCategoryResponse(option.id);
+      addBot(result.text, result.options);
       setTimeout(() => inputRef.current?.focus(), 100);
+    }, 400);
+  };
+
+  // Handle sub-option click (service detail → show location CTA)
+  const handleSubOptionClick = (option: MenuOption) => {
+    addUser(`${option.emoji} ${option.label}`);
+    setTimeout(() => {
+      const response = getSubOptionResponse(option.id);
+      addBot(response, LOCATION_CTA);
     }, 400);
   };
 
@@ -170,6 +180,11 @@ const Chatbot = () => {
     }
     if (LOCATION_CTA.some((l) => l.id === option.id)) {
       handleLocationClick(option);
+      return;
+    }
+    // Sub-option (service detail)
+    if (option.id.startsWith("sub_")) {
+      handleSubOptionClick(option);
       return;
     }
   };
