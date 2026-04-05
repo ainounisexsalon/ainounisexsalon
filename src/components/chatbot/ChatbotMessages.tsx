@@ -6,6 +6,7 @@ export interface ChatMessage {
   from: "bot" | "user";
   text: string;
   options?: MenuOption[];
+  stepLabel?: string;
 }
 
 interface ChatMessageBubbleProps {
@@ -23,14 +24,21 @@ export const ChatMessageBubble = ({ msg }: ChatMessageBubbleProps) => (
         <Bot size={14} className="text-primary" />
       </div>
     )}
-    <div
-      className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line ${
-        msg.from === "user"
-          ? "bg-primary text-primary-foreground rounded-br-md"
-          : "glass-card gold-border border rounded-bl-md text-foreground"
-      }`}
-    >
-      {msg.text}
+    <div className="max-w-[80%] flex flex-col gap-1">
+      {msg.from === "bot" && msg.stepLabel && (
+        <span className="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full w-fit">
+          {msg.stepLabel}
+        </span>
+      )}
+      <div
+        className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line ${
+          msg.from === "user"
+            ? "bg-primary text-primary-foreground rounded-br-md"
+            : "glass-card gold-border border rounded-bl-md text-foreground"
+        }`}
+      >
+        {msg.text}
+      </div>
     </div>
     {msg.from === "user" && (
       <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center shrink-0 mt-1">

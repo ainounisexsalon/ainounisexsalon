@@ -5,16 +5,15 @@ import { Button } from "@/components/ui/button";
 import { ChatMessageBubble, OptionButtons } from "./chatbot/ChatbotMessages";
 import type { ChatMessage } from "./chatbot/ChatbotMessages";
 import {
-  INITIAL_MENU,
-  LOCATION_CTA,
-  WELCOME_MESSAGE,
+  CATEGORY_MENU,
+  LOCATION_OPTIONS,
+  TIME_SLOTS,
+  SERVICE_MENUS,
+  VARIANT_MENUS,
   WHATSAPP_NUMBERS,
-  getInitialCategoryResponse,
-  getSubOptionResponse,
-  getBookingNamePrompt,
-  getBookingDatePrompt,
-  getBookingLocationPrompt,
-  getBookingSummary,
+  STEP_LABELS,
+  getDateOptions,
+  cleanLabel,
   detectIntent,
   getFallbackResponse,
 } from "./chatbot/chatbotData";
@@ -25,17 +24,38 @@ const getSpeechRecognition = (): (new () => any) | null => {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 };
 
-type BookingStep = "none" | "awaiting_name" | "awaiting_date" | "awaiting_location" | "complete";
+type FlowStep =
+  | "awaiting_name"
+  | "category_select"
+  | "service_select"
+  | "variant_select"
+  | "date_select"
+  | "time_select"
+  | "location_select"
+  | "complete"
+  | "ai_mode";
 
-interface BookingContext {
-  step: BookingStep;
-  service: string;
+interface BookingState {
+  step: FlowStep;
   name: string;
-  dateTime: string;
+  category: string;
+  service: string;
+  variant: string;
+  date: string;
+  time: string;
   location: string;
 }
 
-const INITIAL_BOOKING: BookingContext = { step: "none", service: "", name: "", dateTime: "", location: "" };
+const INITIAL_STATE: BookingState = {
+  step: "awaiting_name",
+  name: "",
+  category: "",
+  service: "",
+  variant: "",
+  date: "",
+  time: "",
+  location: "",
+};
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
@@ -43,8 +63,7 @@ const Chatbot = () => {
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
-  const [phase, setPhase] = useState<"menu" | "ai">("menu");
-  const [booking, setBooking] = useState<BookingContext>(INITIAL_BOOKING);
+  const [booking, setBooking] = useState<BookingState>(INITIAL_STATE);
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -83,173 +102,202 @@ const Chatbot = () => {
     setIsListening(true);
   }, [isListening]);
 
-  const addBot = useCallback((text: string, options?: MenuOption[]) => {
-    setMessages((prev) => [...prev, { from: "bot", text, options }]);
+  const addBot = useCallback((text: string, options?: MenuOption[], stepLabel?: string) => {
+    setMessages((prev) => [...prev, { from: "bot", text, options, stepLabel }]);
   }, []);
 
   const addUser = useCallback((text: string) => {
     setMessages((prev) => [...prev, { from: "user", text }]);
   }, []);
 
+  // ─── WELCOME ───
   const handleOpen = () => {
     setOpen(true);
     if (messages.length === 0) {
-      setTimeout(() => addBot(WELCOME_MESSAGE, INITIAL_MENU), 400);
+      setTimeout(() => {
+        addBot(
+          `Hi! Welcome to AINÓ 💄✨\nMain aapka AINÓAI Beauty Assistant hoon 😊\n\n2 min me booking complete ho jayegi!\n\n👉 Sabse pehle aapka naam bataye`,
+          undefined,
+          STEP_LABELS["awaiting_name"]
+        );
+        setTimeout(() => inputRef.current?.focus(), 100);
+      }, 400);
     }
   };
 
   const handleReset = () => {
     setMessages([]);
-    setPhase("menu");
-    setBooking(INITIAL_BOOKING);
+    setBooking(INITIAL_STATE);
     setInputValue("");
-    setTimeout(() => addBot(WELCOME_MESSAGE, INITIAL_MENU), 300);
+    setTimeout(() => {
+      addBot(
+        `Hi! Welcome to AINÓ 💄✨\nMain aapka AINÓAI Beauty Assistant hoon 😊\n\n2 min me booking complete ho jayegi!\n\n👉 Sabse pehle aapka naam bataye`,
+        undefined,
+        STEP_LABELS["awaiting_name"]
+      );
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }, 300);
   };
 
-  const openWhatsApp = (location: string, customMessage?: string) => {
+  const openWhatsApp = (location: string, message: string) => {
     const number = WHATSAPP_NUMBERS[location];
     if (!number) return;
-    const msg = customMessage || `Hello AINÓ Salon (${location})! I'd like to know more. Thank you!`;
-    window.open(
-      `https://wa.me/${number}?text=${encodeURIComponent(msg)}`,
-      "_blank"
-    );
+    window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
-  // Start booking flow — ask name first
-  const startBookingFlow = (service: string) => {
-    setBooking({ step: "awaiting_name", service, name: "", dateTime: "", location: "" });
-    setTimeout(() => {
-      addBot(getBookingNamePrompt(service));
-    }, 400);
-  };
+  // ─── OPTION CLICK HANDLER ───
+  const handleOptionSelect = (option: MenuOption) => {
+    const { step, name } = booking;
 
-  // Handle initial menu selection (ONLY ONCE)
-  const handleInitialMenuSelect = (option: MenuOption) => {
-    addUser(`${option.emoji} ${option.label}`);
-    setPhase("ai");
+    // Category selection
+    if (step === "category_select" && option.id.startsWith("cat_")) {
+      addUser(`${option.emoji} ${option.label}`);
 
-    setTimeout(() => {
-      const result = getInitialCategoryResponse(option.id);
-      addBot(result.text, result.options);
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }, 400);
-  };
-
-  // Handle sub-option click → start booking flow
-  const handleSubOptionClick = (option: MenuOption) => {
-    addUser(`${option.emoji} ${option.label}`);
-    setTimeout(() => {
-      const response = getSubOptionResponse(option.id);
-      addBot(response);
-      // Start booking flow after showing service details
-      startBookingFlow(option.label);
-    }, 400);
-  };
-
-  // Handle location CTA click
-  const handleLocationClick = (option: MenuOption) => {
-    addUser(`${option.emoji} ${option.label}`);
-
-    if (booking.step === "awaiting_location") {
-      const loc = option.label;
-      const updatedBooking = { ...booking, location: loc, step: "complete" as BookingStep };
-      setBooking(updatedBooking);
-
-      setTimeout(() => {
-        addBot(getBookingSummary(updatedBooking.name, updatedBooking.service, updatedBooking.dateTime, loc));
-        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nI'd like to book:\n👤 Name: ${updatedBooking.name}\n✅ Service: ${updatedBooking.service}\n📅 Date/Time: ${updatedBooking.dateTime}\n📍 Branch: ${loc}\n\nPlease confirm. Thank you!`;
+      if (option.id === "cat_other") {
+        setBooking((prev) => ({ ...prev, step: "ai_mode" }));
         setTimeout(() => {
-          openWhatsApp(loc, waMsg);
-          addBot(`📲 WhatsApp open ho raha hai (${loc})...\n\nHumari team booking confirm karegi! 😊\n\n👉 Kuch aur help chahiye? Type kare 👇`);
-          setBooking(INITIAL_BOOKING);
-        }, 1000);
+          addBot(`${name}, aap apna question type kar sakte hain 😊\n\nMain AI hoon — services, pricing, courses — sab me help karunga!`);
+          setTimeout(() => inputRef.current?.focus(), 100);
+        }, 400);
+        return;
+      }
+
+      const menu = SERVICE_MENUS[option.id];
+      if (menu) {
+        setBooking((prev) => ({ ...prev, step: "service_select", category: option.label }));
+        setTimeout(() => {
+          addBot(`Great choice ${name} ${option.emoji}\n\n👉 ${menu.text}`, menu.options, STEP_LABELS["service_select"]);
+        }, 400);
+      }
+      return;
+    }
+
+    // Service selection
+    if (step === "service_select" && option.id.startsWith("svc_")) {
+      addUser(`${option.emoji} ${option.label}`);
+      const variants = VARIANT_MENUS[option.id];
+      if (variants) {
+        setBooking((prev) => ({ ...prev, step: "variant_select", service: option.label }));
+        setTimeout(() => {
+          addBot(`${option.label} options ${option.emoji}\n\n👉 ${variants.text}`, variants.options, STEP_LABELS["variant_select"]);
+        }, 400);
+      }
+      return;
+    }
+
+    // Variant selection → date
+    if (step === "variant_select" && option.id.startsWith("var_")) {
+      addUser(`${option.emoji} ${option.label}`);
+      const variantName = cleanLabel(option.label);
+      setBooking((prev) => ({ ...prev, step: "date_select", variant: variantName }));
+      setTimeout(() => {
+        addBot(
+          `✔ ${variantName} selected!\n\n${name}, appointment ke liye date select kare 📅`,
+          getDateOptions(),
+          STEP_LABELS["date_select"]
+        );
       }, 400);
       return;
     }
 
-    openWhatsApp(option.label);
-    setTimeout(() => {
-      addBot(
-        `📲 Redirecting to WhatsApp (${option.label})...\n\nHumari team aapki help karegi! 😊\n\n👉 Kuch aur poochna hai? Type kare 👇`
-      );
-    }, 500);
-  };
-
-  // Handle option clicks
-  const handleOptionSelect = (option: MenuOption) => {
-    if (phase === "menu" && INITIAL_MENU.some((m) => m.id === option.id)) {
-      handleInitialMenuSelect(option);
+    // Date selection → time
+    if (step === "date_select" && option.id.startsWith("date_")) {
+      addUser(`${option.emoji} ${option.label}`);
+      setBooking((prev) => ({ ...prev, step: "time_select", date: option.label }));
+      setTimeout(() => {
+        addBot(`Perfect 👍\n\n👉 Time slot choose kare`, TIME_SLOTS, STEP_LABELS["time_select"]);
+      }, 400);
       return;
     }
-    if (LOCATION_CTA.some((l) => l.id === option.id)) {
-      handleLocationClick(option);
+
+    // Time selection → location
+    if (step === "time_select" && option.id.startsWith("time_")) {
+      addUser(`${option.emoji} ${option.label}`);
+      setBooking((prev) => ({ ...prev, step: "location_select", time: option.label }));
+      setTimeout(() => {
+        addBot(`Last step 😊\n\n👉 Kaunsa branch prefer karenge?`, LOCATION_OPTIONS, STEP_LABELS["location_select"]);
+      }, 400);
       return;
     }
-    // Sub-option (service detail)
-    if (option.id.startsWith("sub_")) {
-      handleSubOptionClick(option);
+
+    // Location selection → confirmation
+    if (step === "location_select" && option.id.startsWith("loc_")) {
+      const loc = option.label;
+      addUser(`${option.emoji} ${loc}`);
+      const final = { ...booking, step: "complete" as FlowStep, location: loc };
+      setBooking(final);
+
+      setTimeout(() => {
+        addBot(
+          `Great ${final.name} 🎉\n\n👉 Aapki booking details:\n\n👤 Name: ${final.name}\n✅ Service: ${final.service} (${final.variant})\n📅 Date: ${final.date}\n⏰ Time: ${final.time}\n📍 Branch: ${loc}\n\n👉 Confirm karne ke liye WhatsApp pe redirect ho rahe hain... 📲`
+        );
+
+        const waMsg = `Hello AINÓ Salon (${loc})! 🙏\n\nBooking Details:\n👤 Name: ${final.name}\n✅ Service: ${final.service} (${final.variant})\n📅 Date: ${final.date}\n⏰ Time: ${final.time}\n📍 Branch: ${loc}\n\nPlease confirm. Thank you!`;
+
+        setTimeout(() => {
+          openWhatsApp(loc, waMsg);
+          addBot(`📲 WhatsApp open ho raha hai (${loc})...\n\nHumari team booking confirm karegi! 😊\n\n👉 Kuch aur help chahiye? Restart kare ↻`);
+          setBooking(INITIAL_STATE);
+        }, 1200);
+      }, 400);
+      return;
+    }
+
+    // Location CTA in AI mode
+    if (step === "ai_mode" && option.id.startsWith("loc_")) {
+      addUser(`${option.emoji} ${option.label}`);
+      const loc = option.label;
+      openWhatsApp(loc, `Hello AINÓ Salon (${loc})! I'd like to know more. Thank you!`);
+      setTimeout(() => {
+        addBot(`📲 Redirecting to WhatsApp (${loc})...\n\nKuch aur poochna hai? Type kare 👇`);
+      }, 500);
       return;
     }
   };
 
-  // Detect booking-related keywords
-  const isBookingTrigger = (text: string): boolean => {
-    const lower = text.toLowerCase();
-    return ["book", "appointment", "slot", "reserve", "visit karna", "aana chahta", "aana hai"].some(k => lower.includes(k));
-  };
-
-  // Handle free-form text input (AI mode)
+  // ─── TEXT INPUT HANDLER ───
   const handleTextSubmit = () => {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
     addUser(trimmed);
     setInputValue("");
 
-    // If we're in a booking flow step
+    // Step 1: Name
     if (booking.step === "awaiting_name") {
-      const updated = { ...booking, name: trimmed, step: "awaiting_date" as BookingStep };
-      setBooking(updated);
+      const userName = trimmed;
+      setBooking((prev) => ({ ...prev, step: "category_select", name: userName }));
       setTimeout(() => {
-        addBot(`Welcome ${trimmed}! 😊\n\n${getBookingDatePrompt(updated.service)}`);
+        addBot(
+          `Welcome ${userName} 😊\n\n👉 Aap kya explore karna chahte hain?`,
+          CATEGORY_MENU,
+          STEP_LABELS["category_select"]
+        );
       }, 400);
       return;
     }
 
-    if (booking.step === "awaiting_date") {
-      const updated = { ...booking, dateTime: trimmed, step: "awaiting_location" as BookingStep };
-      setBooking(updated);
-      setTimeout(() => {
-        addBot(getBookingLocationPrompt(updated.service, trimmed), LOCATION_CTA);
-      }, 400);
+    // AI mode (free text)
+    if (booking.step === "ai_mode") {
+      const intent = detectIntent(trimmed);
+      if (intent) {
+        setTimeout(() => {
+          addBot(intent.response + "\n\n👉 WhatsApp pe baat kare?", LOCATION_OPTIONS);
+        }, 500);
+      } else {
+        setTimeout(() => {
+          addBot(getFallbackResponse(), LOCATION_OPTIONS);
+        }, 500);
+      }
       return;
-    }
-
-    // Check if user wants to book
-    if (isBookingTrigger(trimmed)) {
-      setTimeout(() => {
-        addBot("Appointment book karte hain! 😊\n\n👉 Kaunsi service ke liye appointment chahiye?\n\nExample: Haircut / Facial / Bridal Makeup / Keratin");
-      }, 400);
-      return;
-    }
-
-    // Intent detection from 500+ Q&A knowledge base
-    const intent = detectIntent(trimmed);
-    if (intent) {
-      setTimeout(() => {
-        addBot(intent.response + "\n\n👉 Would you like to book or contact us?", LOCATION_CTA);
-      }, 500);
-    } else {
-      const fallback = getFallbackResponse(trimmed);
-      setTimeout(() => {
-        addBot(fallback, LOCATION_CTA);
-      }, 500);
     }
   };
 
-  // Get currently active options (last bot message with options)
+  // Get active options from last bot message
   const lastBotWithOptions = [...messages].reverse().find((m) => m.from === "bot" && m.options);
   const activeOptions = lastBotWithOptions?.options || null;
+
+  // Show text input only for name step and AI mode
+  const showTextInput = booking.step === "awaiting_name" || booking.step === "ai_mode";
 
   return (
     <>
@@ -315,7 +363,7 @@ const Chatbot = () => {
 
             {/* Input Area */}
             <div className="p-3 border-t border-border bg-background shrink-0">
-              {phase === "ai" ? (
+              {showTextInput ? (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -331,8 +379,6 @@ const Chatbot = () => {
                     placeholder={
                       booking.step === "awaiting_name"
                         ? "Apna naam type karo... 👤"
-                        : booking.step === "awaiting_date"
-                        ? "Date & time type karo... 📅"
                         : "Apna question type karo... 💬"
                     }
                     className="flex-1 bg-secondary/50 border border-border rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
@@ -361,7 +407,7 @@ const Chatbot = () => {
                 </form>
               ) : (
                 <p className="text-xs text-muted-foreground text-center py-1">
-                  Select an option above to get started ☝️
+                  👆 Upar se option select kare
                 </p>
               )}
             </div>
