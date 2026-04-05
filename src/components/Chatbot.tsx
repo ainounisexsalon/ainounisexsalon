@@ -25,16 +25,17 @@ const getSpeechRecognition = (): (new () => any) | null => {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 };
 
-type BookingStep = "none" | "awaiting_date" | "awaiting_location" | "complete";
+type BookingStep = "none" | "awaiting_name" | "awaiting_date" | "awaiting_location" | "complete";
 
 interface BookingContext {
   step: BookingStep;
   service: string;
+  name: string;
   dateTime: string;
   location: string;
 }
 
-const INITIAL_BOOKING: BookingContext = { step: "none", service: "", dateTime: "", location: "" };
+const INITIAL_BOOKING: BookingContext = { step: "none", service: "", name: "", dateTime: "", location: "" };
 
 const Chatbot = () => {
   const [open, setOpen] = useState(false);
@@ -115,11 +116,11 @@ const Chatbot = () => {
     );
   };
 
-  // Start booking flow
+  // Start booking flow — ask name first
   const startBookingFlow = (service: string) => {
-    setBooking({ step: "awaiting_date", service, dateTime: "", location: "" });
+    setBooking({ step: "awaiting_name", service, name: "", dateTime: "", location: "" });
     setTimeout(() => {
-      addBot(getBookingDatePrompt(service));
+      addBot(getBookingNamePrompt(service));
     }, 400);
   };
 
