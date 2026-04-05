@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import instagramBastiImg from "@/assets/instagram-basti.png";
 import SectionHeading from "@/components/SectionHeading";
 import serviceBridal from "@/assets/service-bridal.jpg";
 import serviceHair from "@/assets/service-hair.jpg";
