@@ -5,23 +5,11 @@ import { Button } from "@/components/ui/button";
 import { ChatMessageBubble, OptionButtons } from "./chatbot/ChatbotMessages";
 import type { ChatMessage } from "./chatbot/ChatbotMessages";
 import {
-  MAIN_MENU,
-  HAIR_SUB_OPTIONS,
-  SKIN_SUB_OPTIONS,
-  MAKEUP_SUB_OPTIONS,
-  COURSE_SUB_OPTIONS,
-  LOCATION_OPTIONS,
-  FINAL_CTA,
+  INITIAL_MENU,
+  LOCATION_CTA,
   WELCOME_MESSAGE,
-  FEEDBACK_MESSAGE,
-  QUERY_MESSAGE,
-  OTHER_MESSAGE,
-  SALES_TRIGGERS,
   WHATSAPP_NUMBERS,
-  getHairSubResponse,
-  getSkinSubResponse,
-  getMakeupSubResponse,
-  getCourseSubResponse,
+  getInitialCategoryResponse,
   detectIntent,
   getFallbackResponse,
 } from "./chatbot/chatbotData";
@@ -38,13 +26,11 @@ const Chatbot = () => {
   const [inputValue, setInputValue] = useState("");
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
-  const [showInput, setShowInput] = useState(false);
-  const [activeOptions, setActiveOptions] = useState<MenuOption[] | null>(null);
-  const [context, setContext] = useState<string>(""); // tracks user interest
-  const [interactionCount, setInteractionCount] = useState(0);
-  const [pendingLocation, setPendingLocation] = useState<"book" | "enroll" | "talk" | null>(null);
+  // phase: "menu" = show initial menu, "ai" = pure AI text mode
+  const [phase, setPhase] = useState<"menu" | "ai">("menu");
   const scrollRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setSpeechSupported(!!getSpeechRecognition());
@@ -54,7 +40,7 @@ const Chatbot = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, activeOptions]);
+  }, [messages]);
 
   const toggleVoiceInput = useCallback(() => {
     if (isListening) {
@@ -80,221 +66,100 @@ const Chatbot = () => {
     setIsListening(true);
   }, [isListening]);
 
-  const addBot = (text: string, options?: MenuOption[]) => {
+  const addBot = useCallback((text: string, options?: MenuOption[]) => {
     setMessages((prev) => [...prev, { from: "bot", text, options }]);
-    setActiveOptions(options || null);
-    setShowInput(!options);
-  };
+  }, []);
 
-  const addUser = (text: string) => {
+  const addUser = useCallback((text: string) => {
     setMessages((prev) => [...prev, { from: "user", text }]);
-  };
-
-  const maybeSalesTrigger = () => {
-    const count = interactionCount + 1;
-    setInteractionCount(count);
-    if (count > 0 && count % 3 === 0) {
-      const trigger = SALES_TRIGGERS[Math.floor(Math.random() * SALES_TRIGGERS.length)];
-      setTimeout(() => addBot(trigger), 1500);
-    }
-  };
+  }, []);
 
   const handleOpen = () => {
     setOpen(true);
     if (messages.length === 0) {
-      setTimeout(() => {
-        addBot(WELCOME_MESSAGE, MAIN_MENU);
-      }, 400);
+      setTimeout(() => addBot(WELCOME_MESSAGE, INITIAL_MENU), 400);
     }
   };
 
   const handleReset = () => {
     setMessages([]);
-    setContext("");
-    setInteractionCount(0);
+    setPhase("menu");
     setInputValue("");
-    setShowInput(false);
-    setActiveOptions(null);
-    setPendingLocation(null);
-    setTimeout(() => {
-      addBot(WELCOME_MESSAGE, MAIN_MENU);
-    }, 300);
+    setTimeout(() => addBot(WELCOME_MESSAGE, INITIAL_MENU), 300);
   };
 
-  const openWhatsApp = (location: string, message: string) => {
+  const openWhatsApp = (location: string) => {
     const number = WHATSAPP_NUMBERS[location];
     if (!number) return;
     window.open(
-      `https://wa.me/${number}?text=${encodeURIComponent(message)}`,
+      `https://wa.me/${number}?text=${encodeURIComponent(
+        `Hello AINÓ Salon (${location})! I'd like to know more. Thank you!`
+      )}`,
       "_blank"
     );
   };
 
-  const handleLocationSelect = (option: MenuOption) => {
-    addUser(`📍 ${option.label}`);
-    const loc = option.label;
-
-    if (pendingLocation === "book") {
-      openWhatsApp(loc, `Hello AINÓ Salon (${loc})! I'd like to book an appointment. Please confirm. Thank you!`);
-      setTimeout(() => {
-        addBot(`📲 Redirecting to WhatsApp (${loc})...\n\nOur team will confirm your appointment shortly! 😊`, MAIN_MENU);
-        setPendingLocation(null);
-      }, 500);
-    } else if (pendingLocation === "enroll") {
-      openWhatsApp(loc, `Hello AINÓ Academy (${loc})! I'm interested in enrolling in a course. Please share details. Thank you!`);
-      setTimeout(() => {
-        addBot(`📲 Redirecting to WhatsApp (${loc})...\n\nOur team will guide you through enrollment! 🎓`, MAIN_MENU);
-        setPendingLocation(null);
-      }, 500);
-    } else if (pendingLocation === "talk") {
-      openWhatsApp(loc, `Hello AINÓ Salon (${loc})! I'd like to speak with an expert. Thank you!`);
-      setTimeout(() => {
-        addBot(`📲 Redirecting to WhatsApp (${loc})...\n\nAn expert will connect with you shortly! 📞`, MAIN_MENU);
-        setPendingLocation(null);
-      }, 500);
-    } else {
-      // feedback location
-      openWhatsApp(loc, `Hello AINÓ Salon (${loc})! I have some feedback/complaint to share.`);
-      setTimeout(() => {
-        addBot(`📲 Redirecting to WhatsApp (${loc})...\n\nYour feedback matters to us! 🙏`, MAIN_MENU);
-        setPendingLocation(null);
-      }, 500);
-    }
-  };
-
-  const handleFinalCTA = (option: MenuOption) => {
+  // Handle initial menu selection (ONLY ONCE)
+  const handleInitialMenuSelect = (option: MenuOption) => {
     addUser(`${option.emoji} ${option.label}`);
-    maybeSalesTrigger();
+    setPhase("ai"); // Switch to AI mode permanently
 
-    if (option.id === "book") {
-      setPendingLocation("book");
-      setTimeout(() => addBot("📍 Choose your location:", LOCATION_OPTIONS), 400);
-    } else if (option.id === "enroll") {
-      setPendingLocation("enroll");
-      setTimeout(() => addBot("📍 Choose your location:", LOCATION_OPTIONS), 400);
-    } else if (option.id === "talk") {
-      setPendingLocation("talk");
-      setTimeout(() => addBot("📍 Choose your location:", LOCATION_OPTIONS), 400);
-    }
+    setTimeout(() => {
+      const response = getInitialCategoryResponse(option.id);
+      addBot(response + "\n\n👉 Would you like to contact us?", LOCATION_CTA);
+      // Focus input after switching to AI mode
+      setTimeout(() => inputRef.current?.focus(), 100);
+    }, 400);
   };
 
+  // Handle location CTA click
+  const handleLocationClick = (option: MenuOption) => {
+    addUser(`${option.emoji} ${option.label}`);
+    openWhatsApp(option.label);
+    setTimeout(() => {
+      addBot(
+        `📲 Redirecting to WhatsApp (${option.label})...\n\nHumari team aapki help karegi! 😊\n\n👉 Kuch aur poochna hai? Type kare 👇`
+      );
+    }, 500);
+  };
+
+  // Handle option clicks (routes to right handler)
   const handleOptionSelect = (option: MenuOption) => {
-    // Check if it's a location option (for pending actions)
-    if (pendingLocation && LOCATION_OPTIONS.some((l) => l.id === option.id)) {
-      handleLocationSelect(option);
+    if (phase === "menu" && INITIAL_MENU.some((m) => m.id === option.id)) {
+      handleInitialMenuSelect(option);
       return;
     }
-
-    // Check if it's a final CTA
-    if (FINAL_CTA.some((c) => c.id === option.id)) {
-      handleFinalCTA(option);
+    // Location CTA
+    if (LOCATION_CTA.some((l) => l.id === option.id)) {
+      handleLocationClick(option);
       return;
-    }
-
-    addUser(`${option.emoji} ${option.label}`);
-    maybeSalesTrigger();
-
-    // Main menu handling
-    switch (option.id) {
-      case "hair":
-        setContext("hair");
-        setTimeout(() => addBot("Great choice 💇‍♀️\nWhat are you looking for?", HAIR_SUB_OPTIONS), 400);
-        break;
-      case "skin":
-        setContext("skin");
-        setTimeout(() => addBot("Let's get your skin glowing ✨\nWhat service do you want?", SKIN_SUB_OPTIONS), 400);
-        break;
-      case "makeup":
-        setContext("makeup");
-        setTimeout(() => addBot("Makeup services available 💄✨\nWhat are you preparing for?", MAKEUP_SUB_OPTIONS), 400);
-        break;
-      case "courses":
-        setContext("courses");
-        setTimeout(() => addBot("Start your beauty career 🚀\nWhich course are you interested in?", COURSE_SUB_OPTIONS), 400);
-        break;
-      case "query":
-        setTimeout(() => {
-          addBot(QUERY_MESSAGE);
-          setShowInput(true);
-          setActiveOptions(null);
-        }, 400);
-        break;
-      case "feedback":
-        setTimeout(() => {
-          addBot(FEEDBACK_MESSAGE, LOCATION_OPTIONS);
-          setPendingLocation("talk"); // reuse for feedback WhatsApp
-        }, 400);
-        break;
-      case "other":
-        setTimeout(() => {
-          addBot(OTHER_MESSAGE);
-          setShowInput(true);
-          setActiveOptions(null);
-        }, 400);
-        break;
-
-      // Hair sub-options
-      case "haircut":
-      case "hairstyling":
-      case "haircolor":
-      case "hairspa": {
-        const resp = getHairSubResponse(option.id);
-        setTimeout(() => addBot(resp.text, resp.options), 400);
-        break;
-      }
-
-      // Skin sub-options
-      case "facial":
-      case "cleanup":
-      case "detan":
-      case "waxing":
-      case "threading": {
-        const resp = getSkinSubResponse(option.id);
-        setTimeout(() => addBot(resp.text, resp.options), 400);
-        break;
-      }
-
-      // Makeup sub-options
-      case "bridal":
-      case "party":
-      case "engagement":
-      case "daily": {
-        const resp = getMakeupSubResponse(option.id);
-        setTimeout(() => addBot(resp.text, resp.options), 400);
-        break;
-      }
-
-      // Course sub-options
-      case "basic_makeup":
-      case "pro_makeup":
-      case "hair_courses":
-      case "combo_courses": {
-        const resp = getCourseSubResponse(option.id);
-        setTimeout(() => addBot(resp.text, resp.options), 400);
-        break;
-      }
-
-      default:
-        setTimeout(() => addBot("Please select an option 😊", MAIN_MENU), 400);
     }
   };
 
+  // Handle free-form text input (AI mode)
   const handleTextSubmit = () => {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
     addUser(trimmed);
     setInputValue("");
-    maybeSalesTrigger();
 
-    // Intent detection
+    // Intent detection from 500+ Q&A knowledge base
     const intent = detectIntent(trimmed);
     if (intent) {
-      setContext(intent.category);
-      setTimeout(() => addBot(intent.response, intent.options), 500);
+      setTimeout(() => {
+        addBot(intent.response + "\n\n👉 Would you like to contact us?", LOCATION_CTA);
+      }, 500);
     } else {
-      setTimeout(() => addBot(getFallbackResponse(), MAIN_MENU), 500);
+      const fallback = getFallbackResponse(trimmed);
+      setTimeout(() => {
+        addBot(fallback, LOCATION_CTA);
+      }, 500);
     }
   };
+
+  // Get currently active options (last bot message with options)
+  const lastBotWithOptions = [...messages].reverse().find((m) => m.from === "bot" && m.options);
+  const activeOptions = lastBotWithOptions?.options || null;
 
   return (
     <>
@@ -353,7 +218,7 @@ const Chatbot = () => {
                 <ChatMessageBubble key={i} msg={msg} />
               ))}
 
-              {/* Active options */}
+              {/* Show active option buttons (initial menu OR location CTA) */}
               {activeOptions && activeOptions.length > 0 && (
                 <OptionButtons options={activeOptions} onSelect={handleOptionSelect} />
               )}
@@ -361,7 +226,7 @@ const Chatbot = () => {
 
             {/* Input Area */}
             <div className="p-3 border-t border-border bg-background shrink-0">
-              {showInput || !activeOptions ? (
+              {phase === "ai" ? (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -370,12 +235,12 @@ const Chatbot = () => {
                   className="flex gap-2"
                 >
                   <input
+                    ref={inputRef}
                     type="text"
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Type your question..."
+                    placeholder="Apna question type karo... 💬"
                     className="flex-1 bg-secondary/50 border border-border rounded-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
-                    autoFocus
                   />
                   {speechSupported && (
                     <Button
@@ -400,27 +265,16 @@ const Chatbot = () => {
                   </Button>
                 </form>
               ) : (
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground py-1">
-                    Select an option above ☝️ or{" "}
-                    <button
-                      onClick={() => {
-                        setShowInput(true);
-                        setActiveOptions(null);
-                      }}
-                      className="text-primary underline hover:no-underline"
-                    >
-                      type instead
-                    </button>
-                  </p>
-                </div>
+                <p className="text-xs text-muted-foreground text-center py-1">
+                  Select an option above to get started ☝️
+                </p>
               )}
             </div>
 
             {/* Tagline */}
             <div className="px-3 py-1.5 bg-muted/50 text-center shrink-0">
               <p className="text-[10px] text-muted-foreground">
-                AINÓAI — Aapka personal beauty expert 💄🚀
+                AINÓAI — Aapka personal beauty expert & career guide 💄🚀
               </p>
             </div>
           </motion.div>
